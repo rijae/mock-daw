@@ -7,12 +7,14 @@
   let active = false, pid = null, holdT = 0, sx = 0, sy = 0, lvl = 0, target = 0, roll = 0, u0 = null, g0 = null, oriOK = false, raf = 0, bubbles = [], lastT = 0;
   // 기울기는 '누른 순간의 자세'에서 얼마나 기울었는지로 잰다. 각도(beta·gamma)를 그대로 빼면 폰을 세워 들 때 gamma가 튀므로,
   // 폰 기준으로 본 '위쪽(중력 반대)' 방향을 구해 누른 순간의 방향과 지금 방향 사이의 각도를 쓴다. 어느 쪽으로 기울여도 같고, 제자리에서 몸을 돌리는 것(나침반 방향)은 세지 않는다
+  // 감도: 누른 순간의 자세에서 이만큼(도) 기울이면 물이 가득 찬다. 어느 방향이든 같다. 숫자가 클수록 둔해진다
+  const FULL_DEG = 60;
   const up = (b, g) => { b *= Math.PI / 180; g *= Math.PI / 180; const cb = Math.cos(b); return [-Math.sin(g) * cb, Math.sin(b), Math.cos(g) * cb]; };
   const onOri = e => { if (e.beta == null) return; oriOK = true; const u = up(e.beta, e.gamma || 0);
     if (u0 === null) { u0 = u; g0 = e.gamma || 0; }
     const deg = Math.acos(Math.max(-1, Math.min(1, u[0] * u0[0] + u[1] * u0[1] + u[2] * u0[2]))) * 180 / Math.PI;
     roll = Math.max(-40, Math.min(40, e.gamma || 0)) - g0;
-    if (active) target = Math.max(.12, Math.min(1, deg / 30 + .12)); };   /* 누른 순간의 자세에서 30도 기울이면 가득 찬다 */
+    if (active) target = Math.max(.12, Math.min(1, deg / FULL_DEG + .12)); };
   // 권한 결과를 손가락이 있던 자리 옆에 짧게 알려 준다
   let lx = 40, ly = innerHeight / 2;
   const askOri = () => { const D = window.DeviceOrientationEvent; if (!D) return;
