@@ -1,0 +1,84 @@
+const RATE = 44100;
+let playing = false, shown = -1, dc = null, dv = null, timer = 0, step = 0, next = 0;
+const marks = [];
+const stepDur = () => 60 / st.bpm / 4;
+const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+const voices = (c, out) => {
+  const b = c.createBuffer(1, RATE, RATE), d = b.getChannelData(0); for (let x = 0; x < d.length; x++) d[x] = Math.random() * 2 - 1;
+  const hit = (t, type, freq, peak, dur) => { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = b; f.type = type; f.frequency.value = freq; env(g, t, peak, dur); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.02); };
+  return {
+    k: t => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
+    s: t => { hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
+      env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
+    h: t => hit(t, "highpass", 7500, 0.35, 0.05),
+    c: t => { const bp = c.createBiquadFilter(), g = c.createGain(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 1.4;   // 808 카우벨: 540Hz·800Hz 사각파 둘
+      [540, 800].forEach(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr; o.connect(bp); o.start(t); o.stop(t + 0.4); });
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.002); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      bp.connect(g).connect(out); },
+    // 캐스터네츠: 두 껍데기가 거의 동시에 부딪히는 딱-딱. 짧은 고음 잡음 두 번에 나무 울림 한 번
+    t: t => { const knock = (at, peak) => { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        n.buffer = b; f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = 2.2; env(g, at, peak, 0.03); n.connect(f).connect(g).connect(out); n.start(at, Math.random() * 0.5); n.stop(at + 0.05); };
+      knock(t, 0.9); knock(t + 0.014, 0.55);
+      const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(2100, t); o.frequency.exponentialRampToValueAtTime(1700, t + 0.04);
+      env(g, t, 0.22, 0.045); o.connect(g).connect(out); o.start(t); o.stop(t + 0.06); },
+  };
+};
+const ensure = () => { if (!dc) { dc = new (window.AudioContext || window.webkitAudioContext)(); const comp = dc.createDynamicsCompressor(); comp.connect(__gout(dc)); dv = voices(dc, comp); } return dc; };
+window.__moui = { hit: i => { const c = ensure(); if (c.state !== "running") c.resume(); dv[i](c.currentTime + 0.005); },
+  clock: () => playing && dc ? { now: dc.currentTime, next, sd: stepDur() } : null };
+const tick = () => {   // 화면이 가려지면 타이머가 느려지므로 더 멀리 예약한다
+  const ahead = document.hidden ? 1.5 : 0.12;
+  while (next < dc.currentTime + ahead) {
+    INST.forEach(([i]) => { if (st.pat[i][step] === "1" && audible(i)) dv[i](next); });
+    marks.push({ s: step, t: next }); step = (step + 1) % 16; next += stepDur();
+  }
+};
+changed = () => {};
+meta = () => { if (!("mediaSession" in navigator)) return;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: label(st.name), artist: "모의DAW · " + st.bpm + " BPM" }); } catch (e) {} };
+const clearMark = () => { if (shown >= 0) INST.forEach(([i]) => $(`s-${i}-${shown}`).classList.remove("now")); shown = -1; };
+const draw = () => {
+  if (!playing) return;
+  while (marks.length && marks[0].t <= dc.currentTime) { const m = marks.shift();
+    clearMark(); shown = m.s; INST.forEach(([i]) => $(`s-${i}-${m.s}`).classList.add("now"));
+    const hits = INST.map(([i]) => i).filter(i => st.pat[i][m.s] === "1" && audible(i)); if (hits.length) dispatchEvent(new CustomEvent("moui:hit", { detail: { hits } })); }
+  requestAnimationFrame(draw);
+};
+const stop = () => { playing = false; clearInterval(timer); marks.length = 0; clearMark();
+  $("pl").textContent = "재생"; $("play").title = "재생"; $("pi").setAttribute("d", "M7 4.5v15l13-7.5z"); $("play").setAttribute("aria-pressed", "false");
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; };
+const start = async (delay = 0.06) => {   // delay: 첫 박까지 남은 초
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    playing = true; meta();
+    ensure(); await dc.resume();
+    step = 0; next = dc.currentTime + delay; marks.length = 0; tick(); clearInterval(timer); timer = setInterval(tick, 25);
+  } catch (e) { playing = false; $("pl").textContent = "소리를 켤 수 없어요"; $("play").title = "소리를 켤 수 없어요"; return; }
+  requestAnimationFrame(draw);
+  $("pl").textContent = "정지"; $("play").title = "정지"; $("pi").setAttribute("d", "M6 5h12v14H6z"); $("play").setAttribute("aria-pressed", "true");
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+};
+$("play").addEventListener("click", () => (playing ? stop() : start()));
+const taps = [];
+let tapT = 0;
+const tapShow = n => { const b = $("tap"); $("tapn").textContent = n ? n : "TAP"; b.classList.toggle("n", !!n); b.classList.remove("pop"); void b.offsetWidth; if (n) b.classList.add("pop"); };
+const tapIt = async () => {
+  const now = performance.now() / 1000; if (taps.length >= 4 || (taps.length && now - taps[taps.length - 1] > 2)) taps.length = 0;
+  taps.push(now); tapShow(taps.length); clearTimeout(tapT); tapT = setTimeout(() => { taps.length = 0; tapShow(0); }, taps.length === 4 ? 1500 : 2500);
+  if (taps.length < 4) return;
+  const iv = (taps[3] - taps[0]) / 3; let b = 60 / iv; while (b > 180) b /= 2; while (b < 60) b *= 2;
+  st.bpm = Math.round(b); bpm.value = st.bpm; bpmv.textContent = st.bpm; save(); changed(); if (meta) meta();
+  if (playing) return;   // 재생 중이면 지금 칸에서 그대로 이어 가며 빠르기만 바꾼다
+  const beat = 60 / st.bpm, wait = Math.max(0.03, beat - (performance.now() / 1000 - taps[3]));
+  await start(wait);   // 멈춰 있으면 다음 박에 맞춰 처음부터 시작한다
+};
+$("tap").addEventListener("pointerdown", e => { e.preventDefault(); tapIt(); });
+$("tap").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) tapIt(); } });
+if ("mediaSession" in navigator) { try {
+  navigator.mediaSession.setActionHandler("play", () => start());
+  navigator.mediaSession.setActionHandler("pause", () => stop());
+  navigator.mediaSession.setActionHandler("stop", () => stop());
+} catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) requestAnimationFrame(draw); });

@@ -1,0 +1,65 @@
+const BKEY = "mini-beat-bass-v1";
+let bs = { p: "reese", oct: 2, tone: 0.4, len: 0.4 };
+try { const v = JSON.parse(localStorage.getItem(BKEY) || "null"); if (v && ["reese", "808", "303", "lead", "sld", "ssaw", "stld", "brss", "crush", "felt"].includes(v.p)) bs = { p: v.p, auto: !!v.auto, lp: Math.min(1, Math.max(0, +v.lp || 0)), octs: v.octs || {}, sets: v.sets || {}, oct: Math.min(6, Math.max(0, +v.oct || 2)), tone: Math.min(1, Math.max(0, +v.tone || 0)), len: Math.min(1, Math.max(0, +v.len || 0)) }; } catch (e) {}
+const bsave = () => { try { localStorage.setItem(BKEY, JSON.stringify(bs)); } catch (e) {} };
+let bc = null, master = null, fx = null, crushV = 0, revV = 0, lpV = 0;
+const actx = () => {
+  if (!bc) { if (navigator.audioSession) navigator.audioSession.type = "playback";
+    bc = new (window.AudioContext || window.webkitAudioContext)(); const comp = bc.createDynamicsCompressor(); master = bc.createGain(); master.gain.value = 0.8;
+    const sum = bc.createGain(), dry = bc.createGain(); master.connect(dry).connect(sum);
+    const lp = bc.createBiquadFilter(), conv = bc.createConvolver(), rw = bc.createGain(), out = bc.createGain();   // 깎은 소리 → 로우패스 → 원음 + 리버브
+    lp.type = "lowpass"; lp.Q.value = 1.2; lp.frequency.value = 20000; rw.gain.value = 0;
+    const len = Math.round(2.6 * bc.sampleRate), ir = bc.createBuffer(2, len, bc.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; }
+    conv.buffer = ir; sum.connect(lp); lp.connect(out); lp.connect(conv).connect(rw).connect(out); out.connect(comp).connect(__gout(bc));
+    const wets = [6, 4, 3].map(bits => { const st2 = 2 ** bits, n = 4096, cur = new Float32Array(n);   // 6·4·3비트로 깎는 길을 미리 만들어 두고 섞는다
+      for (let i = 0; i < n; i++) cur[i] = Math.round((i / (n - 1) * 2 - 1) * st2 / 2) / (st2 / 2);
+      const ws = bc.createWaveShaper(), g = bc.createGain(); ws.curve = cur; ws.oversample = "none"; g.gain.value = 0; master.connect(ws).connect(g).connect(sum); return g; });
+    fx = { dry, wets, lp, rw }; setCrush(crushV); setRev(revV); setLp(lpV); }
+  if (bc.state !== "running") bc.resume();
+  return bc;
+};
+const drive = (c, k) => { const ws = c.createWaveShaper(), n = 1024, cur = new Float32Array(n); for (let i = 0; i < n; i++) cur[i] = Math.tanh(k * (i / (n - 1) * 2 - 1)); ws.curve = cur; return ws; };
+const fade = (p, t, r) => { p.cancelScheduledValues(t); p.setValueAtTime(Math.max(0.0001, p.value), t); p.exponentialRampToValueAtTime(0.0001, t + r); };
+const FELT_CACHE = new Map();
+const feltString = (sr, f, tone, len) => {
+  const key = [sr, f.toFixed(3), tone.toFixed(2), len.toFixed(2)].join("|"); if (FELT_CACHE.has(key)) return FELT_CACHE.get(key);
+  const t60 = (0.9 + len * 4.2) * Math.min(1.6, (261.6 / f) ** 0.45), dur = Math.min(5, t60 * 1.15), n = Math.round(dur * sr);
+  const buf = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr });
+  const hw = Math.max(4, Math.min(Math.round(sr * (0.0042 - tone * 0.0024)), Math.round(sr / f * 0.5)));   // 해머 폭: 톤이 낮을수록 넓고 부드럽다. 높은 음은 현이 짧아 더 짧게 닿는다
+  const strings = [[-0.7, 1, 0], [0.15, 0.95, 1], [0.9, 0.9, 0.5]];   // [센트, 감쇠 배율, 좌우 위치]
+  const L = buf.getChannelData(0), Rt = buf.getChannelData(1);
+  strings.forEach(([cents, dk, pan], si) => {
+    const fs = f * 2 ** (cents / 1200), s2 = 0.32 - tone * 0.18;   // s2: 고리 필터 계수(클수록 어둡다)
+    const N = sr / fs, D = Math.max(2, Math.floor(N - s2 - 0.5)), frac = N - D - s2, a = (1 - frac) / (1 + frac);
+    const g = 10 ** (-3 / (fs * t60 * dk)), line = new Float32Array(D), exc = new Float32Array(hw + D);
+    let seed = 1234 + si * 77; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    for (let k = 0; k < hw; k++) exc[k] = 0.5 * (1 - Math.cos(2 * Math.PI * k / hw)) * (0.85 + 0.15 * rnd());
+    const pos = Math.max(1, Math.round(D / 8));
+    for (let k = exc.length - 1; k >= pos; k--) exc[k] -= 0.75 * exc[k - pos];
+    let idx = 0, prev = 0, apIn = 0, apOut = 0, dcx = 0, dcy = 0;   // dc: 해머가 남기는 한쪽 쏠림을 걷어낸다
+    const wl = Math.cos(pan * Math.PI / 2) / 3, wr = Math.sin(pan * Math.PI / 2) / 3 + 0.12;
+    for (let k = 0; k < n; k++) {
+      const y = line[idx], lp = (1 - s2) * y + s2 * prev; prev = y;
+      const ap = a * lp + apIn - a * apOut; apIn = lp; apOut = ap;
+      const v = g * ap + (k < exc.length ? exc[k] * 0.6 : 0);
+      line[idx] = v; idx = (idx + 1) % D;
+      dcy = v - dcx + 0.995 * dcy; dcx = v;
+      L[k] += dcy * wl; Rt[k] += dcy * wr;
+    }
+  });
+  const fadeN = Math.round(sr * 0.05); for (let k = 0; k < fadeN; k++) { const w = k / fadeN; L[n - 1 - k] *= w; Rt[n - 1 - k] *= w; }
+  if (FELT_CACHE.size > 48) FELT_CACHE.delete(FELT_CACHE.keys().next().value);
+  FELT_CACHE.set(key, buf); return buf;
+};
+/* 건반 녹음(FluidR3_GM에서 뽑은 음 하나씩): assets/<소리>-<MIDI>.m4a */
+const SAMPLES = {"felt": [24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96], "brss": [24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96]};
+const SBUF = { felt: {}, brss: {} };
+setTimeout(() => { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
+  for (const k in SAMPLES) for (const m of SAMPLES[k]) fetch(`assets/${k}-${m}.m4a`).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => {
+    try { const pr = oc.decodeAudioData(ab, ok, no); if (pr && pr.then) pr.then(ok, no); } catch (e) { no(e); } })).then(b => { SBUF[k][m] = b; }).catch(() => {}); }, 200);
+const sampled = (c, k, f, t, reg) => { const midi = 69 + 12 * Math.log2(f / 440), have = Object.keys(SBUF[k]).map(Number); if (!have.length) return null;
+  const m0 = have.reduce((a, b) => Math.abs(b - midi) < Math.abs(a - midi) ? b : a), src = c.createBufferSource(), out = c.createGain();
+  src.buffer = SBUF[k][m0]; src.playbackRate.value = 2 ** ((midi - m0) / 12); reg(src, 0); out.connect(master); return { src, out }; };
+let FNOISE = null;
+const feltNoise = c => { if (!FNOISE || FNOISE.sampleRate !== c.sampleRate) { FNOISE = c.createBuffer(1, Math.ceil(c.sampleRate * 0.1), c.sampleRate); const d = FNOISE.getChannelData(0); for (let x = 0; x < d.length; x++) d[x] = Math.random() * 2 - 1; } return FNOISE; };
