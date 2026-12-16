@@ -4,10 +4,15 @@
    손을 떼면 물이 빠지며 필터도 열린다 */
 (() => { const tide = document.getElementById("tide"), line = document.getElementById("tideLine"), bub = document.getElementById("tideBub"), edge = document.getElementById("tideEdge");
   const CTRL = "button,input,label,a,output,select,[role],.deck,.mode,.rnd,.wheel,.kb,.key,.st,.dial,.cstrip,.mini,.toast";
-  let active = false, pid = null, holdT = 0, sx = 0, sy = 0, lvl = 0, target = 0, roll = 0, b0 = null, g0 = null, oriOK = false, raf = 0, bubbles = [], lastT = 0;
-  const onOri = e => { if (e.beta == null) return; oriOK = true; if (b0 === null) { b0 = e.beta; g0 = e.gamma || 0; }
-    const db = e.beta - b0, dg = (e.gamma || 0) - g0; roll = Math.max(-40, Math.min(40, e.gamma || 0)) - g0;
-    if (active) target = Math.max(.12, Math.min(1, (Math.abs(db) + Math.abs(dg) * .6) / 30 + .12)); };   /* 누른 순간의 자세에서 기울인 만큼 물이 찬다 */
+  let active = false, pid = null, holdT = 0, sx = 0, sy = 0, lvl = 0, target = 0, roll = 0, u0 = null, g0 = null, oriOK = false, raf = 0, bubbles = [], lastT = 0;
+  // 기울기는 '누른 순간의 자세'에서 얼마나 기울었는지로 잰다. 각도(beta·gamma)를 그대로 빼면 폰을 세워 들 때 gamma가 튀므로,
+  // 폰 기준으로 본 '위쪽(중력 반대)' 방향을 구해 누른 순간의 방향과 지금 방향 사이의 각도를 쓴다. 어느 쪽으로 기울여도 같고, 제자리에서 몸을 돌리는 것(나침반 방향)은 세지 않는다
+  const up = (b, g) => { b *= Math.PI / 180; g *= Math.PI / 180; const cb = Math.cos(b); return [-Math.sin(g) * cb, Math.sin(b), Math.cos(g) * cb]; };
+  const onOri = e => { if (e.beta == null) return; oriOK = true; const u = up(e.beta, e.gamma || 0);
+    if (u0 === null) { u0 = u; g0 = e.gamma || 0; }
+    const deg = Math.acos(Math.max(-1, Math.min(1, u[0] * u0[0] + u[1] * u0[1] + u[2] * u0[2]))) * 180 / Math.PI;
+    roll = Math.max(-40, Math.min(40, e.gamma || 0)) - g0;
+    if (active) target = Math.max(.12, Math.min(1, deg / 30 + .12)); };   /* 누른 순간의 자세에서 30도 기울이면 가득 찬다 */
   // 권한 결과를 손가락이 있던 자리 옆에 짧게 알려 준다
   let lx = 40, ly = innerHeight / 2;
   const askOri = () => { const D = window.DeviceOrientationEvent; if (!D) return;
@@ -20,7 +25,7 @@
   // 독립 웹 앱(최상위 페이지)이라 기울기 권한을 받을 수 있다. iOS는 탭(사용자 동작) 안에서만 물어볼 수 있어, 앱을 열고 처음 화면을 탭할 때 한 번 묻는다
   const ask = () => { if (askedOri || oriOK) return; askedOri = true; askOri(); };
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") ask();   /* 권한이 필요 없는 기기는 바로 */
-  const begin = (e) => { active = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; b0 = null; target = .12; roll = 0; tide.classList.add("on");
+  const begin = (e) => { active = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; u0 = null; target = .12; roll = 0; tide.classList.add("on");
     if (!asked || (oriOK && !asked.ori)) { asked = { ori: oriOK }; tip(e.clientX, e.clientY, oriOK ? "기울이면 물이 차요" : "위로 끌면 물이 차요"); } if (!raf) raf = requestAnimationFrame(loop); };
   // 처음 한 번만: 어떻게 하는지 손가락 옆에 짧게
   const tip = (x, y, text) => { const b = document.createElement("span"); b.className = "combo tidetip"; b.textContent = text; b.style.left = Math.max(90, x + 70) + "px"; b.style.top = (y - 30) + "px"; document.body.append(b); setTimeout(() => b.remove(), 1900); };
