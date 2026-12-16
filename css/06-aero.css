@@ -141,7 +141,6 @@ h1{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 3px color(display-p3 0.043
 
 
 .wrap{padding-bottom:min(40vh,320px)}   /* 맨 아래까지 내리면 물보라가 가려지지 않고 보인다 */
-:root[data-mode=dark] 
 /* 배경의 복셀 과일: 낮에는 레몬과 라임, 밤에는 수박 */
 .fruits{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .fruits i{position:absolute;display:block;filter:drop-shadow(0 8px 10px color(display-p3 0.043 0.345 0.582 / 0.180))}
