@@ -8,20 +8,26 @@
   const onOri = e => { if (e.beta == null) return; oriOK = true; if (b0 === null) { b0 = e.beta; g0 = e.gamma || 0; }
     const db = e.beta - b0, dg = (e.gamma || 0) - g0; roll = Math.max(-40, Math.min(40, e.gamma || 0)) - g0;
     if (active) target = Math.max(.12, Math.min(1, (Math.abs(db) + Math.abs(dg) * .6) / 30 + .12)); };   /* 누른 순간의 자세에서 기울인 만큼 물이 찬다 */
+  // 권한 결과를 손가락이 있던 자리 옆에 짧게 알려 준다
+  let lx = 40, ly = innerHeight / 2;
   const askOri = () => { const D = window.DeviceOrientationEvent; if (!D) return;
-    if (typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") addEventListener("deviceorientation", onOri); }).catch(() => {});
+    if (typeof D.requestPermission === "function") D.requestPermission().then(r => {
+        if (r === "granted") { addEventListener("deviceorientation", onOri); tip(lx, ly, "기울이면 물이 차요"); }
+        else tip(lx, ly, "동작 센서가 꺼져 있어요 · 위로 끌어도 돼요"); })
+      .catch(() => { askedOri = false; });   /* 탭으로 인정되지 않아 거절되면(스크롤·길게 누르기 등) 다음 탭에서 다시 묻는다 */
     else addEventListener("deviceorientation", onOri); };
   let asked = false, askedOri = false;
-  // 독립 웹 앱(최상위 페이지)이라 기울기 권한을 받을 수 있다. iOS는 탭(사용자 동작) 안에서만 물어볼 수 있어 손잡이를 처음 뗄 때 묻는다
-  const ask = () => { if (askedOri) return; askedOri = true; askOri(); };
+  // 독립 웹 앱(최상위 페이지)이라 기울기 권한을 받을 수 있다. iOS는 탭(사용자 동작) 안에서만 물어볼 수 있어, 앱을 열고 처음 화면을 탭할 때 한 번 묻는다
+  const ask = () => { if (askedOri || oriOK) return; askedOri = true; askOri(); };
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") ask();   /* 권한이 필요 없는 기기는 바로 */
   const begin = (e) => { active = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; b0 = null; target = .12; roll = 0; tide.classList.add("on");
     if (!asked || (oriOK && !asked.ori)) { asked = { ori: oriOK }; tip(e.clientX, e.clientY, oriOK ? "기울이면 물이 차요" : "위로 끌면 물이 차요"); } if (!raf) raf = requestAnimationFrame(loop); };
   // 처음 한 번만: 어떻게 하는지 손가락 옆에 짧게
   const tip = (x, y, text) => { const b = document.createElement("span"); b.className = "combo tidetip"; b.textContent = text; b.style.left = Math.max(90, x + 70) + "px"; b.style.top = (y - 30) + "px"; document.body.append(b); setTimeout(() => b.remove(), 1900); };
   const end = () => { active = false; pid = null; target = 0; clearTimeout(holdT); };
-  edge.addEventListener("touchend", ask); edge.addEventListener("click", ask);
-  document.addEventListener("touchend", () => { if (active || lvl > .02) ask(); });
+  // 어디를 탭하든 첫 탭에서 묻는다. 캡처 단계라 다른 처리(물이 찬 뒤 클릭 막기 등)보다 먼저 돈다
+  addEventListener("touchend", e => { const t = e.changedTouches && e.changedTouches[0]; if (t) { lx = t.clientX; ly = t.clientY; } ask(); }, true);
+  addEventListener("click", e => { if (e.clientX || e.clientY) { lx = e.clientX; ly = e.clientY; } ask(); }, true);
   edge.addEventListener("pointerdown", e => { e.preventDefault(); try { edge.setPointerCapture(e.pointerId); } catch (x) {} begin(e); });
   document.addEventListener("pointerdown", e => { if (active || e.clientX > innerWidth / 2 || e.target === edge || e.target.closest(CTRL)) return;
     sx = e.clientX; sy = e.clientY; const ev = e; holdT = setTimeout(() => begin(ev), 250); });
