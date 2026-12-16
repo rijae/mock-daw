@@ -1,0 +1,32 @@
+/* ── 다듬기 층(시안): 프루티거 에어로의 결은 그대로, 유리를 더 맑게·빛을 더 곱게 ──
+   원칙: 하늘·해·과일이 주인공이고, 유리 UI는 그 빛을 통과시키는 창. 회색 그림자 대신 하늘빛 그림자, 수평으로 딱 잘린 광택 대신 둥근 반사광 */
+:root{--glow:color(display-p3 0.040 0.300 0.560);--ring:color(display-p3 0.560 0.800 0.980)}
+/* 1. 메뉴 판: 제목 줄과 본문이 한 장의 유리로 이어지게. 뒤 배경을 흐리면서 채도는 끌어올려 하늘빛이 비친다 */
+.sh{background:radial-gradient(140% 120% at 50% -55%,#ffffffd9 0 55%,#ffffff00 56%),linear-gradient(180deg,#ffffffa6,#ffffff6b);
+  border:1px solid #ffffffcc;border-bottom-color:#ffffff59;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #ffffff40;
+  backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
+.fb>.fi{background:linear-gradient(180deg,#ffffff59,#ffffff38 60%,#ffffff4d);border:1px solid #ffffffa6;border-top:0;
+  box-shadow:inset 0 -1px 0 #ffffff80,0 22px 44px -18px color(display-p3 0.040 0.300 0.560 / 0.42),0 2px 8px color(display-p3 0.040 0.300 0.560 / 0.10);
+  backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
+:root[data-mode=dark] .sh{background:radial-gradient(140% 120% at 50% -55%,#ffffff26 0 55%,#ffffff00 56%),linear-gradient(180deg,color(display-p3 0.090 0.240 0.380 / 0.62),color(display-p3 0.050 0.160 0.280 / 0.58));border-color:#ffffff33;box-shadow:inset 0 1px 0 #ffffff40}
+:root[data-mode=dark] .fb>.fi{background:linear-gradient(180deg,color(display-p3 0.050 0.160 0.280 / 0.58),color(display-p3 0.030 0.100 0.190 / 0.70));border-color:#ffffff26;
+  box-shadow:inset 0 -1px 0 #ffffff1f,0 22px 44px -18px #000a;backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+/* 2. 버튼: 가운데서 딱 끊기던 광택을 위쪽 타원 반사광으로 — 더 둥글고 매끈한 유리 구슬 느낌 */
+#play,.tap,.pre,.tool,.ib,.ms,.fold,.oct button,.tempo{background:radial-gradient(120% 70% at 50% 0%,#ffffffee 0 48%,#ffffff00 50%),linear-gradient(180deg,#eef9ff,color(display-p3 0.800 0.915 0.995));
+  border-color:color(display-p3 0.560 0.790 0.950);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px color(display-p3 0.400 0.700 0.950 / 0.25),0 3px 10px -2px color(display-p3 0.040 0.300 0.560 / 0.28)}
+#play{background:radial-gradient(70% 42% at 50% 20%,#ffffffd9,#fff0 72%),radial-gradient(circle at 50% 72%,color(display-p3 0.540 0.920 0.360),color(display-p3 0.200 0.610 0.060))}
+.tap.n,.pre[aria-pressed=true],.ms.so[aria-pressed=true]{background:radial-gradient(120% 70% at 50% 0%,#ffffff52 0 46%,#ffffff00 50%),linear-gradient(180deg,color(display-p3 0.300 0.720 1.000),color(display-p3 0.060 0.480 0.860))}
+:root[data-mode=dark] .tap.n,:root[data-mode=dark] .pre[aria-pressed=true]{background:radial-gradient(120% 70% at 50% 0%,#ffffff52 0 46%,#ffffff00 50%),linear-gradient(180deg,color(display-p3 0.300 0.720 1.000),color(display-p3 0.060 0.480 0.860))}
+/* 3. 제목 글자: 반투명으로 흐려지던 아랫단을 없애고, 가운데 수평선 위는 밝게·아래는 진하게 — 픽셀 글꼴이 또렷한 유리 각인처럼 */
+h1,#name,.sh h2,.tools h2,.tempo label,#bpmv,#ov,.deck b,.cstrip .cn,.lbl span,.lbl em,.tx{
+  background-image:linear-gradient(180deg,color-mix(in srgb,currentColor 58%,#fff) 0 47%,currentColor 53% 100%);
+  filter:drop-shadow(0 1px 0 #ffffffcc) drop-shadow(0 2px 6px color(display-p3 0.040 0.300 0.560 / 0.22))}
+:root[data-mode=dark] :is(h1,#name,.sh h2,.tools h2,.tempo label,#bpmv,#ov,.deck b,.cstrip .cn,.tx){
+  background-image:linear-gradient(180deg,#fff 0 47%,color-mix(in srgb,currentColor 78%,color(display-p3 0.450 0.780 1.000)) 53% 100%);
+  filter:drop-shadow(0 1px 0 #0009) drop-shadow(0 0 10px color(display-p3 0.420 0.770 1.000 / 0.35))}
+.lbl span,.lbl em{filter:drop-shadow(0 1px 0 #0006)}
+/* 4. 시퀀서 칸: 4박 묶음이 한눈에 — 박 머리 칸에 위쪽 하늘빛 테 */
+.st.b{box-shadow:inset 0 2px 0 color(display-p3 0.300 0.700 1.000 / 0.55),inset 0 1px 0 #fff}
+:root[data-mode=dark] .st.b:not(.on){box-shadow:inset 0 2px 0 color(display-p3 0.420 0.770 1.000 / 0.55)}
+/* 5. 초점 테: 키보드로 옮겨 다닐 때 유리 위에서도 보이게 */
+:focus-visible{outline:2.5px solid color(display-p3 0.200 0.640 1.000);outline-offset:3px}

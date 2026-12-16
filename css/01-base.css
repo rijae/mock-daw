@@ -1,0 +1,9 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141418);--ink:light-dark(#151515,#f1f1f4);--gray:light-dark(#15151599,#f1f1f499);--off:light-dark(#ececef,#2a2a31);--beat:light-dark(#d9d9de,#3a3a43);--acc:light-dark(color(display-p3 0.295 0.239 0.898),color(display-p3 0.553 0.548 1.000));--on-ink:light-dark(#ffffff,#141418);--line:light-dark(#15151524,#f1f1f42a)}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","AppleSDGothicNeo",-apple-system,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

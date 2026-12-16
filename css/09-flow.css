@@ -1,0 +1,50 @@
+.credit{display:block;font:12px/1.5 var(--body);margin-top:10px;opacity:.85}
+.credit a{color:inherit}
+/* 사진 배경(모두 CC0, WordPress Photo Directory): 지평선 위 뭉게구름 띠 → 초록 능선 → 가까운 풀밭 */
+.clouds{position:fixed;left:50%;bottom:calc(min(40vh,400px) - 10px);width:max(230vw,1100px);aspect-ratio:1600/451;transform:translateX(-42%);z-index:-1;pointer-events:none;
+  background:url("../assets/clouds.webp") center/100% 100% no-repeat;opacity:.96}
+:root[data-mode=dark] .clouds{opacity:.42;filter:brightness(.55) saturate(.5) hue-rotate(10deg)}
+.hills{height:min(40vh,400px)!important;bottom:min(6vh,60px)!important;background-position:8% bottom!important;background-size:auto 100%!important;background-repeat:repeat-x!important;filter:saturate(1.45) brightness(1.14) contrast(1.04) hue-rotate(8deg)}
+:root[data-mode=dark] .hills{filter:brightness(.36) saturate(.7) hue-rotate(18deg)}
+.grass{height:calc(min(15vh,150px) + 24px)!important;background-size:cover!important}
+html:not([data-mode=dark]) .grass{filter:saturate(1.45) brightness(1.1) hue-rotate(14deg) drop-shadow(0 -6px 10px color(display-p3 0.100 0.350 0.150 / 0.18))}
+
+/* 앞뒤 겹: 먼 언덕 → 물보라 → 가까운 풀밭(물보라 밑동을 가려 풀밭에서 솟는 것처럼) → 과일 → 카메라 바로 앞 물방울(초점이 나가 흐리고 크다).
+   스크롤하면 가까운 겹일수록 조금 더 움직여 깊이가 느껴진다 */
+.grass{position:fixed;left:0;right:0;bottom:-24px;height:calc(min(46vh,460px) + 24px);background-position:center bottom;z-index:-1;pointer-events:none;background:url("../assets/grass.webp") center bottom/cover no-repeat;
+  transform:translate3d(0,var(--pg,0px),0);filter:drop-shadow(0 -6px 10px color(display-p3 0.100 0.350 0.150 / 0.18))}
+
+
+:root[data-mode=dark] .grass{filter:brightness(.42) saturate(.75) hue-rotate(18deg) drop-shadow(0 -6px 10px #0006)}
+:root[data-mode=dark] 
+   /* 뒤쪽 물보라는 대기에 아주 살짝 묻히게 */
+:root[data-mode=dark] 
+@media(prefers-reduced-motion:reduce){.grass,}
+
+/* 켜진(파란) 버튼의 흰 글자: 흰 테 대신 남색 그림자로 또렷하게 */
+:is(.tap.n,.pre[aria-pressed=true],.ms.so[aria-pressed=true]) :is(.tx,span){background-image:linear-gradient(#fff,#fff);filter:drop-shadow(0 1px 1.5px color(display-p3 0.020 0.200 0.400 / 0.6))}
+/* 템플릿 줄: 재생 줄 바로 아래, 시퀀서 위 */
+.tools.top{margin:4px 0 6px;padding-top:10px}
+/* 떠 있는 재생 막대: 위쪽 재생 줄이 화면 밖으로 나가면 내려온다 */
+.mini{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;width:min(calc(100vw - 20px),440px);display:flex;align-items:center;gap:8px;padding:6px 8px;
+  border-radius:calc(30px * var(--rk));transform:translate(-50%,calc(-100% - 20px));opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .2s;
+  background:radial-gradient(140% 120% at 50% -60%,#ffffffd9 0 55%,#ffffff00 56%),linear-gradient(180deg,#ffffffb3,#ffffff80);border:1px solid #ffffffd9;
+  box-shadow:inset 0 1px 0 #fff,0 14px 30px -10px color(display-p3 0.040 0.300 0.560 / 0.45);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8)}
+.mini.show{transform:translate(-50%,0);opacity:1}
+:root[data-mode=dark] .mini{background:radial-gradient(140% 120% at 50% -60%,#ffffff22 0 55%,#ffffff00 56%),linear-gradient(180deg,color(display-p3 0.090 0.240 0.380 / 0.78),color(display-p3 0.050 0.160 0.280 / 0.78));border-color:#ffffff33;box-shadow:inset 0 1px 0 #ffffff40,0 14px 30px -10px #000c}
+.mplay{flex:none;width:44px;height:44px;padding:0;border:1px solid color(display-p3 0.203 0.552 0.090);border-radius:calc(50% * var(--rk));display:grid;place-items:center;color:#fff;
+  background:radial-gradient(70% 42% at 50% 20%,#ffffffd9,#fff0 72%),radial-gradient(circle at 50% 72%,color(display-p3 0.540 0.920 0.360),color(display-p3 0.200 0.610 0.060));box-shadow:0 2px 6px color(display-p3 0.139 0.441 0.040 / 0.35)}
+.mplay svg{width:20px;height:20px;fill:currentColor}
+.mtempo{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.mtempo input{flex:1;min-width:0;accent-color:var(--acc);height:44px}
+#mbpmv{flex:none;min-width:2.4em;text-align:right;font:700 15px/1 var(--rnd);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mini .tap,.mini .ib{flex:none;width:44px;height:44px}
+@media(prefers-reduced-motion:reduce){.mini{transition:opacity .15s}}
+/* 알림: 모두 지운 직후 아래쪽에서 잠깐, 바로 되돌릴 수 있게 */
+.toast{position:fixed;z-index:61;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;max-width:calc(100vw - 24px);white-space:nowrap;
+  border-radius:calc(26px * var(--rk));font:600 15px/1.2 var(--body);color:#fff;background:color(display-p3 0.050 0.170 0.290 / 0.88);border:1px solid #ffffff33;
+  box-shadow:0 12px 28px -8px #000a;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translate(-50%,calc(100% + 30px));opacity:0;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .2s;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{height:40px;padding:0 16px;border:0;border-radius:calc(20px * var(--rk));font:700 15px/1 var(--body);color:#fff;
+  background:radial-gradient(120% 70% at 50% 0%,#ffffff8c 0 46%,#ffffff00 50%),linear-gradient(180deg,color(display-p3 0.300 0.720 1.000),color(display-p3 0.060 0.480 0.860))}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .15s}}
