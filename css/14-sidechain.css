@@ -12,3 +12,6 @@
 @keyframes plzGrow2{0%{transform:scale(.04) rotate(0deg)}45%{transform:scale(.9) rotate(20deg)}100%{transform:scale(1.35) rotate(45deg)}}
 :root[data-mode=dark] .dial .plz{mix-blend-mode:screen}
 @media (prefers-reduced-motion:reduce){.dial .plz{display:none}}
+/* HDR 플라즈마(WebGPU)가 켜지면 다이얼 위에 캔버스를 겹치고, SVG 플라즈마는 숨긴다 */
+.plzgpu{position:absolute;pointer-events:none;z-index:1}
+.plz-gpu .dial .plz{display:none}

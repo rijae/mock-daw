@@ -67,10 +67,10 @@ const feltNoise = c => { if (!FNOISE || FNOISE.sampleRate !== c.sampleRate) { FN
 /* 사이드체인: 킥이 칠 때마다 베이스 버스를 잠깐 눌렀다 놓는다(킥과 베이스가 부딪히지 않고 '펌핑'하며 숨 쉬는 느낌).
    어택이 있어 킥이 치는 순간 바로 0이 되지 않고 약 10ms에 걸쳐 내려가며(베이스 첫 자락이 살짝 남는다), 30ms 머물렀다가 템포에 맞춰 풀린다.
    킥은 드럼의 오디오 시계로 예약되므로, 같은 순간 두 시계의 차이로 건반 시계의 시각으로 옮겨 맞춘다 */
-const SC = { depth: 0.18, atk: 0.010, hold: 0.03 };
+const SC = { depth: 0.05, atk: 0.010, hold: 0.04 };   // 깊게: 원래 크기의 5%(약 −26dB)까지 눌러 펌핑이 또렷하게 들린다
 window.__kickAt = (t, c) => {
-  if (!bc || !bassBus || bc.state !== "running") { if (window.__plasma) window.__plasma((t - c.currentTime) * 1000, Math.min(0.26, 60 / st.bpm * 0.42)); return; }   // 건반을 아직 안 쳤어도 그림은 킥에 맞춰 터진다
-  const tb = Math.max(bc.currentTime, t - c.currentTime + bc.currentTime), g = bassBus.gain, beat = 60 / st.bpm, rel = Math.min(0.26, beat * 0.42);
+  if (!bc || !bassBus || bc.state !== "running") { if (window.__plasma) window.__plasma((t - c.currentTime) * 1000, Math.min(0.34, 60 / st.bpm * 0.5)); return; }   // 건반을 아직 안 쳤어도 그림은 킥에 맞춰 터진다
+  const tb = Math.max(bc.currentTime, t - c.currentTime + bc.currentTime), g = bassBus.gain, beat = 60 / st.bpm, rel = Math.min(0.34, beat * 0.5);   // 풀림도 길게: 반 박에 걸쳐 차오른다
   g.cancelScheduledValues(tb); g.setTargetAtTime(SC.depth, tb, SC.atk / 3); g.setTargetAtTime(1, tb + SC.atk + SC.hold, rel / 3);
   if (window.__plasma) window.__plasma((tb - bc.currentTime) * 1000, rel);   // 그 순간 다이얼의 베이스 칸에 플라즈마가 번진다
 };
