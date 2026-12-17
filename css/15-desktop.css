@@ -82,3 +82,8 @@ header{position:relative}
 .midi.nomidi .mbtn,.midi.nomidi .sw,.midi.nomidi .mmap{display:none}
 .midi.nomidi .mstatx::before{content:"MIDI · ";font-weight:800;color:var(--ink)}
 :root[data-mode=dark] .midi.nomidi .mstatx::before{color:#fff}
+/* 뚜껑 필터 단추(맥북 + Chrome·Edge에서만 보임) */
+.lid-btn[hidden]{display:none!important}
+.lid-btn:not([hidden]) + .kbd-help{margin-left:8px}
+.lid-btn[aria-pressed=true]{background:linear-gradient(180deg,#bfe9ff,#6cc8ff);border-color:#e9f8ff;color:#06324f;box-shadow:0 0 0 3px #6cc8ff55,inset 0 1px 0 #fff}
+.lid-btn .deg{font-variant-numeric:tabular-nums;opacity:.75;font-weight:600;margin-left:2px}

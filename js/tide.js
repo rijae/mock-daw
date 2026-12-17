@@ -4,7 +4,7 @@
    손을 떼면 물이 빠지며 필터도 열린다 */
 (() => { const tide = document.getElementById("tide"), line = document.getElementById("tideLine"), bub = document.getElementById("tideBub"), edge = document.getElementById("tideEdge");
   const CTRL = "button,input,label,a,output,select,[role],.deck,.mode,.rnd,.wheel,.kb,.key,.st,.dial,.cstrip,.mini,.toast";
-  let active = false, pid = null, holdT = 0, sx = 0, sy = 0, lvl = 0, target = 0, roll = 0, u0 = null, g0 = null, oriOK = false, raf = 0, bubbles = [], lastT = 0;
+  let active = false, hand = false, ext = 0, pid = null, holdT = 0, sx = 0, sy = 0, lvl = 0, target = 0, roll = 0, u0 = null, g0 = null, oriOK = false, raf = 0, bubbles = [], lastT = 0;
   // 기울기는 '누른 순간의 자세'에서 얼마나 기울었는지로 잰다. 각도(beta·gamma)를 그대로 빼면 폰을 세워 들 때 gamma가 튀므로,
   // 폰 기준으로 본 '위쪽(중력 반대)' 방향을 구해 누른 순간의 방향과 지금 방향 사이의 각도를 쓴다. 어느 쪽으로 기울여도 같고, 제자리에서 몸을 돌리는 것(나침반 방향)은 세지 않는다
   // 감도: 누른 순간의 자세에서 이만큼(도) 기울이면 물이 가득 찬다. 어느 방향이든 같다. 숫자가 클수록 둔해진다
@@ -27,7 +27,7 @@
   // 독립 웹 앱(최상위 페이지)이라 기울기 권한을 받을 수 있다. iOS는 탭(사용자 동작) 안에서만 물어볼 수 있어, 앱을 열고 처음 화면을 탭할 때 한 번 묻는다
   const ask = () => { if (askedOri || oriOK) return; askedOri = true; askOri(); };
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") ask();   /* 권한이 필요 없는 기기는 바로 */
-  const begin = (e) => { active = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; u0 = null; target = .12; roll = 0; tide.classList.add("on");
+  const begin = (e) => { active = true; hand = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; u0 = null; target = .12; roll = 0; tide.classList.add("on");
     if (!asked || (oriOK && !asked.ori)) { asked = { ori: oriOK }; tip(e.clientX, e.clientY, oriOK ? "기울이면 물이 차요" : "위로 끌면 물이 차요"); } if (!raf) raf = requestAnimationFrame(loop); };
   // 처음 한 번만: 어떻게 하는지 손가락 옆에 짧게
   const tip = (x, y, text) => { const b = document.createElement("span"); b.className = "combo tidetip"; b.textContent = text; b.style.left = Math.max(90, x + 70) + "px"; b.style.top = (y - 30) + "px"; document.body.append(b); setTimeout(() => b.remove(), 1900); };
@@ -46,9 +46,9 @@
   // 물이 차 있는 동안은 화면이 스크롤되지 않게
   document.addEventListener("touchmove", e => { if (active) e.preventDefault(); }, { passive: false });
   // 꾹 눌러 물을 채운 뒤 손을 뗄 때 아래 버튼이 눌리지 않게
-  document.addEventListener("click", e => { if (tide.classList.contains("on") && lvl > .05) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("click", e => { if (hand && tide.classList.contains("on") && lvl > .05) { e.preventDefault(); e.stopPropagation(); } }, true);
   const loop = n => { raf = 0; const dt = Math.min(.05, (n - (lastT || n)) / 1000); lastT = n;
-    lvl += (target - lvl) * Math.min(1, dt * (target > lvl ? 6 : 4)); window.__setUnder && window.__setUnder(lvl);
+    const tg = Math.max(target, ext); lvl += (tg - lvl) * Math.min(1, dt * (tg > lvl ? 6 : 4)); window.__setUnder && window.__setUnder(lvl);
     const W = innerWidth, H = innerHeight, base = H * (1 - lvl * .92), ang = 0, k = Math.tan(ang), t = n / 1000, pts = [];
     for (let i = 0; i <= 24; i++) { const x = W * i / 24, y = base + (x - W / 2) * k + Math.sin(i * .9 + t * 3.1) * 5 * (.4 + lvl) + Math.sin(i * .37 - t * 1.7) * 7 * lvl; pts.push([x, y]); }
     tide.style.setProperty("--wave", "polygon(" + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",") + `,${W}px ${H + 40}px,0px ${H + 40}px)`);
@@ -58,6 +58,8 @@
       bubbles.push({ c, x: Math.random() * W, y: H + 10, r: 2 + Math.random() * 5, v: 40 + Math.random() * 70, w: Math.random() * 6 }); }
     bubbles = bubbles.filter(b => { b.y -= b.v * dt; b.x += Math.sin(t * 2 + b.w) * .4; const surf = base + (b.x - W / 2) * k;
       if (b.y < surf + 4 || lvl < .03) { b.c.remove(); return false; } b.c.setAttribute("cx", b.x); b.c.setAttribute("cy", b.y); b.c.setAttribute("r", b.r); return true; });
-    if (lvl < .004 && !active) { lvl = 0; window.__setUnder && window.__setUnder(0); tide.classList.remove("on"); bubbles.forEach(b => b.c.remove()); bubbles = []; lastT = 0; return; }
+    if (lvl < .004 && !active && !ext) { lvl = 0; hand = false; window.__setUnder && window.__setUnder(0); tide.classList.remove("on"); bubbles.forEach(b => b.c.remove()); bubbles = []; lastT = 0; return; }
     raf = requestAnimationFrame(loop); };
+  // 다른 곳(노트북 뚜껑 각도)에서도 물을 채울 수 있다: 0~1. 손으로 채운 물과 겹치면 더 높은 쪽을 따른다
+  window.__tideExt = v => { ext = Math.max(0, Math.min(1, v)); if (ext > 0) tide.classList.add("on"); if (!raf) raf = requestAnimationFrame(loop); };
 })();

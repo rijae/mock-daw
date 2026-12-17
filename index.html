@@ -41,6 +41,7 @@
   <div class="rnd" id="rnd" role="slider" tabindex="0" aria-label="모서리 둥글기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="67" aria-valuetext="둥글게" title="모서리를 잡아당겨 둥글기 조절">
     <span class="rbox"></span><span class="rgrip"></span>
   </div>
+  <button class="kbd-help lid-btn" id="lidBtn" type="button" aria-pressed="false" hidden title="뚜껑을 접을수록 소리가 물속처럼 막혀요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6 19l3.2-12.5h9.3L15.6 19"/></svg><span class="tx">뚜껑 필터</span></button>
   <button class="kbd-help" id="kbdHelp" type="button" aria-expanded="false" aria-controls="kbdCard" title="키보드 단축키 (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M7 14h10"/></svg><span class="tx">단축키</span></button>
   <div class="kbd-card" id="kbdCard" role="dialog" aria-label="키보드 단축키" hidden>
     <h3>키보드 단축키</h3>
@@ -182,6 +183,7 @@
 <link rel="stylesheet" href="css/14-sidechain.css">
 <link rel="stylesheet" href="css/15-desktop.css">
 <script src="js/tide.js"></script>
+<script src="js/lid.js"></script>
 <script src="js/sw-register.js"></script>
 </body>
 </html>
