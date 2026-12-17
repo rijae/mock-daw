@@ -90,3 +90,6 @@ header{position:relative}
 .lid-why{position:fixed;z-index:120;max-width:320px;padding:9px 13px;border-radius:12px;font:600 13px/1.45 system-ui,sans-serif;color:#06324f;
   background:linear-gradient(180deg,#ffffffee,#e6f6ffee);border:1px solid #fff;box-shadow:0 8px 24px #0a3a6033;backdrop-filter:blur(10px)}
 :root[data-mode=dark] .lid-why{color:#fff;background:linear-gradient(180deg,#24435fee,#162c42ee);border-color:#ffffff33}
+.mpad{flex-basis:100%;margin:2px 0 0;font-size:12px;opacity:.78}
+.mpad b{font-variant-numeric:tabular-nums}
+.midi:not(.on) .mpad,.midi.nomidi .mpad{display:none}
