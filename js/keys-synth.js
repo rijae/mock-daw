@@ -74,8 +74,8 @@ const duck = (g, tb, p, rel, snap) => { g.cancelScheduledValues(tb); g.setTarget
   if (snap) { g.setTargetAtTime(0.7, tb + p.atk + p.hold, rel / 7); g.setTargetAtTime(1, tb + p.atk + p.hold + rel * 0.35, rel / 3); }
   else g.setTargetAtTime(1, tb + p.atk + p.hold, rel / 3); };
 window.__kickAt = (t, c) => {
-  if (!bc || !bassBus || bc.state !== "running") { if (window.__plasma) window.__plasma((t - c.currentTime) * 1000, Math.min(0.34, 60 / st.bpm * 0.5)); return; }   // 건반을 아직 안 쳤어도 그림은 킥에 맞춰 터진다
+  if (!bc || !bassBus || bc.state !== "running") { if (window.__plasma) window.__plasma((t - c.currentTime) * 1000, Math.min(0.34, 60 / st.bpm * 0.5)); if (window.__ember) window.__ember((t - c.currentTime) * 1000); return; }   // 건반을 아직 안 쳤어도 그림은 킥에 맞춰 터진다
   const tb = Math.max(bc.currentTime, t - c.currentTime + bc.currentTime), g = bassBus.gain, beat = 60 / st.bpm, rel = Math.min(0.34, beat * 0.5);   // 풀림도 길게: 반 박에 걸쳐 차오른다
   duck(g, tb, SC, rel, false); if (reeseBus) duck(reeseBus.gain, tb, SC_HARD, rel, true);
-  if (window.__plasma) window.__plasma((tb - bc.currentTime) * 1000, rel);   // 그 순간 다이얼의 베이스 칸에 플라즈마가 번진다
+  if (window.__plasma) window.__plasma((tb - bc.currentTime) * 1000, rel); if (window.__ember) window.__ember((tb - bc.currentTime) * 1000);   // 그 순간 다이얼의 베이스 칸에 플라즈마가 번진다
 };
