@@ -52,7 +52,9 @@ window.__moui = { hit: i => { const c = ensure(); if (c.state !== "running") c.r
 const tick = () => {   // 화면이 가려지면 타이머가 느려지므로 더 멀리 예약한다
   const ahead = document.hidden ? 1.5 : 0.12;
   while (next < dc.currentTime + ahead) {
-    INST.forEach(([i]) => { if (st.pat[i][step] === "1" && audible(i)) dv[i](next); });
+    // 같은 칸에 닫힌 하이햇과 오픈 하이햇이 함께 찍혀 있으면 오픈만 친다: 한 심벌을 닫으면서 동시에 열 수는 없다(둘 다 치면 '착'과 '치이~'가 겹쳐 이상하게 들린다)
+    const hatOpen = st.pat.o[step] === "1" && audible("o");
+    INST.forEach(([i]) => { if (st.pat[i][step] === "1" && audible(i) && !(i === "h" && hatOpen)) dv[i](next); });
     marks.push({ s: step, t: next }); step = (step + 1) % 16;
     // 칸 시각을 더해 가지 않고 '기준 시각 + 칸 수 × 칸 길이'로 매번 새로 곱해 낸다(덧셈 오차가 쌓일 틈이 없다).
     // 템포가 바뀌었거나 마이크 싱크가 next를 당기고 밀었으면 그 자리를 새 기준으로 삼는다
