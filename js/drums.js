@@ -5,7 +5,7 @@ const marks = [];
 const stepDur = () => 60 / st.bpm / 4;
 const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
 let openHat = null;   // 지금 열려 울리고 있는 하이햇(닫힌 하이햇이 오면 멈춘다)
-// 스네어·하이햇은 실제 드럼을 녹음한 샘플(CC0, Sonic Pi 샘플 묶음 / freesound menegass)을 쓴다. 받기 전이거나 받지 못하면 예전 합성 소리로 친다
+// 스네어·하이햇은 Roland TR-808 실기에서 녹음한 일렉트로닉 샘플(Michael Fischer의 무료 808 샘플 세트)을 쓴다. 받기 전이거나 받지 못하면 예전 합성 소리로 친다
 const DSMP = { s: "assets/snare.wav", h: "assets/hat-closed.wav", o: "assets/hat-open.wav" }, DBUF = {};
 setTimeout(() => { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
   for (const k in DSMP) fetch(DSMP[k]).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => {
@@ -22,11 +22,11 @@ const voices = (c, out) => {
   return {
     k: t => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
       env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
-    s: t => { if (DBUF.s) { smp("s", t, 0.8); return; } hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
+    s: t => { if (DBUF.s) { smp("s", t, 1.1); return; } hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
     h: t => { if (DBUF.h) smp("h", t, 0.6); else hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
     // 오픈 하이햇: 808처럼 금속 사각파 여섯이 맞부딪히는 쇳소리 + 쉬익 하는 잡음이 길게(약 0.6초) 이어진다
-    o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.5); openHat = { g, t, srcs: [src] }; return; }
+    o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.6); openHat = { g, t, srcs: [src] }; return; }
       const g = c.createGain(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ng = c.createGain(), nf = c.createBiquadFilter();
       bp.type = "bandpass"; bp.frequency.value = 10000; bp.Q.value = 0.9; hp.type = "highpass"; hp.frequency.value = 7000;
       const oscs = [205.3, 304.4, 369.6, 522.7, 540, 800].map(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr * 1.7; o.connect(bp); o.start(t); o.stop(t + 0.7); return o; });
