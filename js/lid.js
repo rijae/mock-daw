@@ -25,16 +25,30 @@
   const tick = async () => { if (!on || !dev?.opened) return;
     if (performance.now() - lastIn > 400) try { const d = await dev.receiveFeatureReport(1); if (d.byteLength >= 3) feed(d.getUint16(1, true)); else if (d.byteLength >= 2) feed(d.getUint16(0, true)); } catch (e) {} };
   const open = async d => { dev = d; if (!dev.opened) await dev.open(); dev.addEventListener("inputreport", onIn); };
-  const start = async () => {
-    try {
-      if (!dev) { const got = (await navigator.hid.getDevices()).find(d => d.vendorId === 0x05ac && d.productId === 0x8104)
-          || (await navigator.hid.requestDevice({ filters: F }))[0];
-        if (!got) { label("센서를 못 골랐어요"); setTimeout(() => !on && label("뚜껑 필터"), 2200); return; }
-        await open(got); }
-      on = true; ref = null; btn.setAttribute("aria-pressed", "true"); label("뚜껑 …");
-      if (ang !== null) feed(ang);
-      clearInterval(poll); poll = setInterval(tick, 80); tick();
-    } catch (e) { dev = null; label("이 맥에선 못 읽어요"); setTimeout(() => !on && label("뚜껑 필터"), 2600); }
+  // 안 될 때 이유를 단추 밑에 잠깐 보여 준다
+  const why = (msg) => { const r = btn.getBoundingClientRect(), t = document.createElement("span"); t.className = "lid-why"; t.textContent = msg;
+    t.style.top = (r.bottom + 8) + "px"; t.style.right = Math.max(8, innerWidth - r.right) + "px"; document.body.append(t); setTimeout(() => t.remove(), 6500); };
+  const fail = e => { console.warn("뚜껑 필터", e); dev = null; label("뚜껑 필터");
+    const m = String(e && (e.name + " " + e.message) || e);
+    why(/permissions policy|disallowed/i.test(m) ? "이 화면 안(다른 페이지에 끼워진 상태)에서는 장치를 못 써요. 주소창에 rijae.github.io/mock-daw를 직접 열어 주세요"
+      : /gesture|activation/i.test(m) ? "단추를 한 번 더 눌러 주세요"
+      : /open|NotAllowed|InvalidState/i.test(m) ? "센서를 열지 못했어요. 이 맥에선 뚜껑 센서를 읽을 수 없는 것 같아요 (" + e.name + ")"
+      : "센서를 쓰지 못했어요: " + m); };
+  // 이미 허락받은 센서는 미리 찾아 둔다(그러면 단추를 눌렀을 때 바로 켜진다)
+  let granted = null;
+  navigator.hid.getDevices().then(ds => { granted = ds.find(d => d.vendorId === 0x05ac && d.productId === 0x8104) || null; }).catch(() => {});
+  const go = async d => { try { await open(d); } catch (e) { return fail(e); }
+    on = true; ref = null; btn.setAttribute("aria-pressed", "true"); label("뚜껑 …");
+    if (ang !== null) feed(ang);
+    clearInterval(poll); poll = setInterval(tick, 80); tick(); };
+  const start = () => {
+    if (dev || granted) return go(dev || granted);
+    // 장치 고르는 창은 클릭 처리 안에서 곧바로 불러야 뜬다(먼저 다른 일을 기다리면 막힐 수 있다)
+    let req; try { req = navigator.hid.requestDevice({ filters: F }); } catch (e) { return fail(e); }
+    req.then(list => { const d = list && list[0];
+        if (!d) { why("센서를 고르지 않았거나, 목록에 뚜껑 센서가 없었어요. 목록이 비어 있었다면 이 맥에는 읽을 수 있는 뚜껑 센서가 없는 거예요"); return; }
+        granted = d; go(d); })
+      .catch(fail);
   };
   const stop = () => { on = false; clearInterval(poll); window.__tideExt(0); btn.setAttribute("aria-pressed", "false"); label("뚜껑 필터"); };
   btn.addEventListener("click", () => on ? stop() : start());

@@ -87,3 +87,6 @@ header{position:relative}
 .lid-btn:not([hidden]) + .kbd-help{margin-left:8px}
 .lid-btn[aria-pressed=true]{background:linear-gradient(180deg,#bfe9ff,#6cc8ff);border-color:#e9f8ff;color:#06324f;box-shadow:0 0 0 3px #6cc8ff55,inset 0 1px 0 #fff}
 .lid-btn .deg{font-variant-numeric:tabular-nums;opacity:.75;font-weight:600;margin-left:2px}
+.lid-why{position:fixed;z-index:120;max-width:320px;padding:9px 13px;border-radius:12px;font:600 13px/1.45 system-ui,sans-serif;color:#06324f;
+  background:linear-gradient(180deg,#ffffffee,#e6f6ffee);border:1px solid #fff;box-shadow:0 8px 24px #0a3a6033;backdrop-filter:blur(10px)}
+:root[data-mode=dark] .lid-why{color:#fff;background:linear-gradient(180deg,#24435fee,#162c42ee);border-color:#ffffff33}
