@@ -26,9 +26,9 @@ fn grad4(v: f32, c0: vec3f, c1: vec3f, c2: vec3f, c3: vec3f, p1: f32, p2: f32) -
   let f = vec2f(pos.x, u.s.y - pos.y); let C = u.c; let q = f - C; let d = length(q); let R = u.r; let T = u.t; let D = u.d;
   let v = pos.y / u.s.y;
   if (u.m < .5) {
-    let sky = grad4(v, vec3f(.0, .40, 1.), vec3f(.20, .68, 1.), vec3f(.66, .90, 1.), vec3f(.88, .97, 1.), .38, .72);
+    let sky = grad4(v, vec3f(.0, .30, 1.), vec3f(.04, .55, 1.), vec3f(.36, .76, 1.), vec3f(.62, .88, 1.), .38, .72);   // 낮 하늘: 빨강·초록을 덜어 파랑의 순도를 높였다(더 쨍한 하늘색)
     let core = ss(R * .30, R * .12, d);
-    let bloom = exp(-d / (R * .30)) * .95 + exp(-d / (R * 1.5)) * .5 + exp(-d / (R * 4.)) * .18;
+    let bloom = exp(-d / (R * .30)) * .95 + exp(-d / (R * 1.5)) * .5 + exp(-d / (R * 4.)) * .09;   // 먼 햇무리는 옅게: 하늘 전체가 뿌옇게 바래지 않도록
     // 빛살을 사진처럼: 조리개 날 7장의 회절 스파이크 14줄(긴·짧은 줄 번갈아, 폭 일정, 1/거리로 흐려짐, 바깥은 무지갯빛) + 가늘고 촘촘한 글레어 줄무늬
     let ang = atan2(q.y, q.x); let dv = q / max(d, .001);
     let sa = ang * 2.2282 + T * .0035; let si = floor(sa + .5); let pr = abs(sa - si) * .4488 * d;
