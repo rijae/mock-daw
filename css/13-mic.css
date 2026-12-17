@@ -22,3 +22,9 @@
   .sh .tempo{height:42px;gap:6px;padding:0 8px}
   .sh #bpm{min-width:26px}
 }
+/* 템포가 곡의 절반·두 배로 잡혔을 때 바로잡는 작은 단추 */
+.mstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mstat[hidden],.moct[hidden]{display:none}
+.moct{display:inline-flex;gap:6px;margin-left:auto}
+.moct button{min-width:44px;height:32px;padding:0 10px;border-radius:calc(16px * var(--rk));border:1px solid color(display-p3 0.560 0.780 0.940);background:linear-gradient(180deg,#ffffff,color(display-p3 0.860 0.945 1.000));color:var(--ink);font:700 15px/1 var(--rnd);touch-action:manipulation}
+:root[data-mode=dark] .moct button{background:linear-gradient(180deg,#ffffff2e,#ffffff14);border-color:#ffffff40;color:#fff}
