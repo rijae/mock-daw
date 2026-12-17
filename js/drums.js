@@ -4,7 +4,10 @@ let aT = 0, aN = 0, aCnt = 0, aSd = 0, aExp = NaN;   // 박 시계의 기준: aT
 const marks = [];
 const stepDur = () => 60 / st.bpm / 4;
 const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+let openHat = null;   // 지금 열려 울리고 있는 하이햇(닫힌 하이햇이 오면 멈춘다)
 const voices = (c, out) => {
+  const choke = t => { const o = openHat; if (!o || o.t >= t) return; openHat = null;
+    o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0.0001, t, 0.012); o.srcs.forEach(x => { try { x.stop(t + 0.08); } catch (e) {} }); };
   const b = c.createBuffer(1, RATE, RATE), d = b.getChannelData(0); for (let x = 0; x < d.length; x++) d[x] = Math.random() * 2 - 1;
   const hit = (t, type, freq, peak, dur) => { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     n.buffer = b; f.type = type; f.frequency.value = freq; env(g, t, peak, dur); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.02); };
@@ -13,7 +16,15 @@ const voices = (c, out) => {
       env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
     s: t => { hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
-    h: t => hit(t, "highpass", 7500, 0.35, 0.05),
+    h: t => { hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
+    // 오픈 하이햇: 808처럼 금속 사각파 여섯이 맞부딪히는 쇳소리 + 쉬익 하는 잡음이 길게(약 0.6초) 이어진다
+    o: t => { choke(t); const g = c.createGain(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ng = c.createGain(), nf = c.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 10000; bp.Q.value = 0.9; hp.type = "highpass"; hp.frequency.value = 7000;
+      const oscs = [205.3, 304.4, 369.6, 522.7, 540, 800].map(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr * 1.7; o.connect(bp); o.start(t); o.stop(t + 0.7); return o; });
+      const n = c.createBufferSource(); n.buffer = b; nf.type = "highpass"; nf.frequency.value = 8500; ng.gain.value = 0.55; n.connect(nf).connect(ng).connect(hp); n.start(t, Math.random() * 0.3); n.stop(t + 0.7);
+      bp.connect(hp).connect(g).connect(out);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.34, t + 0.003); g.gain.exponentialRampToValueAtTime(0.16, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      openHat = { g, t, srcs: [...oscs, n] }; },
     c: t => { const bp = c.createBiquadFilter(), g = c.createGain(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 1.4;   // 808 카우벨: 540Hz·800Hz 사각파 둘
       [540, 800].forEach(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr; o.connect(bp); o.start(t); o.stop(t + 0.4); });
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.002); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);

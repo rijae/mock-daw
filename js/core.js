@@ -1,15 +1,16 @@
 const KEY = "mini-beat-v1";
-const INST = [["k", "킥"], ["s", "스네어"], ["h", "하이햇"], ["c", "카우벨"], ["t", "캐스터네츠"]];
+const INST = [["k", "킥"], ["s", "스네어"], ["h", "하이햇"], ["o", "오픈 하이햇"], ["c", "카우벨"], ["t", "캐스터네츠"]];
+const WIDGET = ["k", "s", "h", "c", "t"];   // 홈 화면 위젯이 주고받는 줄(오픈 하이햇은 웹페이지에만 있다)
 const E = "0".repeat(16);
 const PRESETS = [
-  { n: "록", bpm: 100, k: "1000000010100000", s: "0000100000001000", h: "1010101010101010", c: E, t: E },
-  { n: "하우스", bpm: 124, k: "1000100010001000", s: "0000100000001000", h: "0010001000100010", c: "0000000000100000", t: E },
-  { n: "힙합", bpm: 90, k: "1000000110100000", s: "0000100000001000", h: "1010101010101011", c: E, t: E },
+  { n: "록", bpm: 100, k: "1000000010100000", s: "0000100000001000", h: "1010101010101010", o: E, c: E, t: E },
+  { n: "하우스", bpm: 124, k: "1000100010001000", s: "0000100000001000", h: "0010001000100010", o: E, c: "0000000000100000", t: E },
+  { n: "힙합", bpm: 90, k: "1000000110100000", s: "0000100000001000", h: "1010101010101011", o: E, c: E, t: E },
 ];
 const ok = v => typeof v === "string" && /^[01]{16}$/.test(v);
-let st = { pat: { k: PRESETS[0].k, s: PRESETS[0].s, h: PRESETS[0].h, c: E, t: E }, bpm: 100, name: "록", mute: {}, solo: {} };
+let st = { pat: { k: PRESETS[0].k, s: PRESETS[0].s, h: PRESETS[0].h, o: E, c: E, t: E }, bpm: 100, name: "록", mute: {}, solo: {} };
 try { const sv = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (sv && sv.pat) ["c", "t"].forEach(i => { if (!ok(sv.pat[i])) sv.pat[i] = E; });   // 카우벨·캐스터네츠가 없던 저장본도 그대로 불러온다
+  if (sv && sv.pat) ["o", "c", "t"].forEach(i => { if (!ok(sv.pat[i])) sv.pat[i] = E; });   // 오픈 하이햇·카우벨·캐스터네츠가 없던 저장본도 그대로 불러온다
   if (sv && sv.pat && INST.every(([i]) => ok(sv.pat[i]))) st = { pat: sv.pat, bpm: Math.min(180, Math.max(60, +sv.bpm || 100)), name: String(sv.name || "내"), mute: sv.mute || {}, solo: sv.solo || {} };
 } catch (e) {}
 const audible = i => (INST.some(([x]) => st.solo[x]) ? !!st.solo[i] : !st.mute[i]);
@@ -18,8 +19,9 @@ const fromHash = () => {
   const m = /^#beat-([0-9a-f]{4}(?:-[0-9a-f]{4}){2,4})$/i.exec(location.hash || "");
   if (!m) return false;
   const rows = m[1].split("-").map(x => parseInt(x, 16).toString(2).padStart(16, "0")), pat = { ...st.pat };
-  INST.forEach(([i], x) => { if (rows[x]) pat[i] = rows[x]; });
-  const p = PRESETS.find(q => INST.every(([i]) => q[i] === pat[i]));
+  WIDGET.forEach((i, x) => { if (rows[x]) pat[i] = rows[x]; });   // 위젯 줄만 바꾸고 오픈 하이햇은 웹페이지에 둔 그대로
+  const p = PRESETS.find(q => WIDGET.every(i => q[i] === pat[i]));
+  if (p) pat.o = p.o;
   st = { ...st, pat, name: p ? p.n : "내", bpm: p ? p.bpm : st.bpm };   // 위젯의 프리셋 그대로면 그 템포로 맞춘다
   save(); return true;
 };
@@ -35,6 +37,7 @@ const ICON = {
   c: '<path d="M9 3h6l3.5 15h-13z"/><path d="M10.5 3V1.8h3V3"/><path d="M10 21.5h4"/><path d="M9 8h6"/>',
   t: '<path d="M4 12C4 6 20 6 20 12Z M4 14.5C4 20.5 20 20.5 20 14.5Z M12 7.5V4.6"/><circle cx="12" cy="3" r="1.5"/>',
   h: '<path d="M3.5 9.5Q12 6 20.5 9.5Z M3.5 10.5Q12 14 20.5 10.5Z M12 7.6L12 4 M12 12.6L12 19.5 M12 19.5L7 22M12 19.5L17 22"/>',
+  o: '<path d="M3.5 7.5Q12 4 20.5 7.5Z M3.5 13Q12 16.5 20.5 13Z M12 5.6L12 2.5 M12 15L12 19.5 M12 19.5L7 22M12 19.5L17 22"/><path d="M7 10.3h1.6M11.2 10.3h1.6M15.4 10.3h1.6"/>',   // 위아래 심벌이 벌어진 오픈 하이햇
 };
 rowsEl.innerHTML = INST.map(([i, n]) => `<div class="row" id="row-${i}"><div class="lab"><span class="ic" role="img" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg></span><div class="msw"><button class="ms mu" id="m-${i}" type="button" data-i="${i}" data-k="mute" aria-pressed="false" aria-label="${n} 음소거" title="음소거"><span class="tx">M</span></button><button class="ms so" id="o-${i}" type="button" data-i="${i}" data-k="solo" aria-pressed="false" aria-label="${n} 솔로" title="솔로"><span class="tx">S</span></button></div></div><div class="steps">${
   Array.from({ length: 16 }, (_, s) => `<button class="st${s % 4 === 0 ? " b" : ""}" id="s-${i}-${s}" type="button" data-i="${i}" data-s="${s}"></button>`).join("")}</div></div>`).join("");
@@ -62,8 +65,8 @@ rowsEl.addEventListener("click", e => {
   if (m) { const { i, k } = m.dataset; st[k] = { ...st[k], [i]: !st[k][i] }; save(); paint(); }
 });
 $("presets").addEventListener("click", e => { const b = e.target.closest(".pre"); if (!b) return; const p = PRESETS[+b.dataset.p];
-  remember(); st.pat = { k: p.k, s: p.s, h: p.h, c: p.c, t: p.t }; st.name = p.n; st.bpm = p.bpm; save(); paint(); });
-$("clear").addEventListener("click", () => { remember(); st.pat = { k: E, s: E, h: E, c: E, t: E }; st.name = "빈 칸"; save(); paint(); });
+  remember(); st.pat = { k: p.k, s: p.s, h: p.h, o: p.o, c: p.c, t: p.t }; st.name = p.n; st.bpm = p.bpm; save(); paint(); });
+$("clear").addEventListener("click", () => { remember(); st.pat = { k: E, s: E, h: E, o: E, c: E, t: E }; st.name = "빈 칸"; save(); paint(); });
 const restore = (from, to) => { const u = from.pop(); if (!u) return; to.push(snap()); const o = JSON.parse(u); st.pat = o.pat; st.name = o.name; save(); paint(); };
 $("undo").addEventListener("click", () => restore(undo, redo));
 $("redo").addEventListener("click", () => restore(redo, undo));

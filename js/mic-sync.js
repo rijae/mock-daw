@@ -39,7 +39,7 @@
   /* 지연 시간 재기: 드럼을 '언제 치라고 예약했는지'는 정확히 안다. 그 소리가 스피커로 나와 다시 마이크에 들리기까지 걸린 시간을 재면
      스피커 지연 + 마이크 지연을 기기마다 실제로 알 수 있다(아이폰 Safari는 스피커 지연을 알려 주지 않는다). 재생을 시작하고 몇 초 동안,
      예약한 드럼 타격 열을 마이크 어택 곡선에 0~400ms 밀어 가며 대 보고 가장 잘 겹치는 밀림을 고른다. 잰 값은 이 기기에 기억한다 */
-  const LATK = "mini-beat-miclat-v1", HW = { k: 1, s: 0.8, h: 0.35, c: 0.6, t: 0.5 };
+  const LATK = "mini-beat-miclat-v1", HW = { k: 1, s: 0.8, h: 0.35, o: 0.45, c: 0.6, t: 0.5 };
   let measured = null, cal = null, calTries = 0;
   try { const v = +localStorage.getItem(LATK); if (v > 0.003 && v < 0.45) measured = v; } catch (e) {}
   const lagOf = (fr, hits, ex = -1, sd = 0.125) => {   // sd: 드럼 한 칸 길이(드럼 무늬는 칸 단위로 되풀이되니 그 배수 자리에 메아리 봉우리가 선다)   // fr: [[시각, 어택]], hits: [[예약 시각, 무게]], ex: 음악 박이 겹쳐 보일 밀림(지금 보정값) → { lag, conf, uniq }
