@@ -24,8 +24,6 @@ h1{filter:drop-shadow(0 1px 0 #fff9) drop-shadow(0 0 9px #ffffffa0)}
 .wth,.cth{background:radial-gradient(80% 40% at 50% 20%,#ffffffcc,#fff0 70%),linear-gradient(180deg,color(display-p3 0.431 0.761 1.000),color(display-p3 0.078 0.517 0.873));box-shadow:0 2px 6px color(display-p3 0.043 0.345 0.582 / 0.333)}
 .cfill{background:linear-gradient(90deg,color(display-p3 0.662 0.874 1.000 / 0.502),color(display-p3 0.231 0.685 0.990 / 0.400))}
 .cstrip.hard .cth{background:linear-gradient(180deg,color(display-p3 0.352 0.490 0.597),color(display-p3 0.113 0.218 0.306))}
-.dial .wd{fill:#ffffffb3;stroke:color(display-p3 0.662 0.852 0.978);stroke-width:1}
-.dial .wd.on{fill:color(display-p3 0.116 0.551 0.877);stroke:color(display-p3 0.059 0.460 0.776)}
 .sw input{background:linear-gradient(180deg,#c9dbe6,#e8f3fa);box-shadow:inset 0 1px 3px #0003}
 .sw input:checked{background:linear-gradient(180deg,color(display-p3 0.522 0.901 0.359),color(display-p3 0.222 0.636 0.071))}
 :root[data-mode=dark]{--ink:#e8f7ff;--gray:#e8f7ffa6;--line:color(display-p3 0.551 0.810 1.000 / 0.251);--off:#ffffff1f;--beat:#ffffff2e}
@@ -35,9 +33,7 @@ h1{filter:drop-shadow(0 1px 0 #fff9) drop-shadow(0 0 9px #ffffffa0)}
 /* 다크에서도 켜진 상태(TAP 1·2·3·4 숫자, 고른 템플릿)는 파란 유리로 빛나게: 위의 어두운 유리 규칙에 덮이지 않도록 */
 :root[data-mode=dark] .tap.n,:root[data-mode=dark] .pre[aria-pressed=true]{background:linear-gradient(180deg,color(display-p3 0.653 0.890 1.000) 0%,color(display-p3 0.231 0.685 0.990) 48%,color(display-p3 0.078 0.517 0.873) 52%,color(display-p3 0.231 0.677 0.973) 100%);color:#fff;border-color:color(display-p3 0.560 0.860 1.000);box-shadow:inset 0 1px 0 #ffffffb3,0 0 14px color(display-p3 0.231 0.685 0.990 / 0.55)}
 :root[data-mode=dark] .key.w{color:var(--gray)}
-:root[data-mode=dark] .dial .wd.on{fill:color(display-p3 0.116 0.551 0.877);stroke:color(display-p3 0.431 0.761 1.000)}
 :root[data-mode=dark] .cstrip.hard .cth{background:linear-gradient(180deg,#e8f7ff,color(display-p3 0.623 0.770 0.867))}
-:root[data-mode=dark] .dial .wd{fill:#ffffff26;stroke:color(display-p3 0.551 0.810 1.000 / 0.251)}
 /* SF Pro Rounded: 라틴 글자와 숫자는 둥근 서체, 한글은 시스템 고딕으로 이어진다. M/S만 모노 */
 :root{--rnd:ui-rounded,"SF Pro Rounded","SFProRounded","Apple SD Gothic Neo","AppleSDGothicNeo",-apple-system,system-ui,sans-serif}
 body,button,input,output,select{font-family:var(--rnd)}

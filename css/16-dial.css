@@ -1,11 +1,8 @@
 /* 악기 다이얼: 시안 C(에어로 플라즈마 캡슐) + 시안 B의 기술 표식 칩 */
-.dial .bz{fill:url(#dchrome)}
 .dial .well{fill:color(display-p3 0.5 0.78 1 / 0.35)}
-.dial path.wd{fill:url(#dglass);stroke:#fff;stroke-width:1.2}
-.dial path.wd.on{fill:url(#dplasma);stroke:#fff}
-.dial .gl{fill:url(#dgloss);opacity:.9;pointer-events:none}
+.dial path.wd{stroke:#fff;stroke-width:1.2}
+.dial .gl{opacity:.9;pointer-events:none}
 .dial .gl.on{opacity:.5}
-.dial .bar{fill:url(#dchrome)}
 /* 고른 칸에 갇힌 플라즈마 줄기: 천천히 흘러간다 */
 .dial .fil{pointer-events:none}
 .dial .fil path{fill:none;stroke:#fff;stroke-linecap:round;stroke-width:.9;stroke-opacity:.5;stroke-dasharray:14 5 3 5;filter:drop-shadow(0 0 1.6px #ffd1f4);animation:filFlow var(--fd,1.6s) linear infinite}
@@ -20,22 +17,25 @@
 .dial text.on{fill:#fff;stroke:#3b0f7a;stroke-width:2.4px;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 0 3px #ff7ae8)}
 /* 가운데 유리 돔과 바늘 */
 .dial .dhub{pointer-events:none}
-.dial .dhub .rim{fill:url(#dchrome)}
-.dial .dhub .dome{fill:url(#ddome)}
 .dial .dhub .shine{fill:#fff;opacity:.7}
 .dial .dhub .nd0{stroke:#fff;stroke-width:4;stroke-linecap:round}
 .dial .dhub .nd1{stroke:#ff58d8;stroke-width:1.7;stroke-linecap:round;filter:drop-shadow(0 0 2px #ff58d8)}
-.dial .dhub .piv{fill:url(#dchrome);stroke:#fff;stroke-width:1.4}
+.dial .dhub .piv{stroke:#fff;stroke-width:1.4}
 .dial path.wd:focus-visible{stroke:#ff58d8;stroke-width:2.4}
 @media (prefers-reduced-motion:reduce){.dial .fil path{animation:none}.dial .emb.go{animation:none}}
 
 /* 밤 */
-:root[data-mode=dark] .dial .bz,:root[data-mode=dark] .dial .bar,:root[data-mode=dark] .dial .dhub .rim,:root[data-mode=dark] .dial .dhub .piv{fill:url(#dchromeN)}
+/* 그러데이션은 SVG 안에서 이름으로 불러 쓰므로, 밤에는 그 색 띠(stop) 자체를 바꾼다 */
+:root[data-mode=dark] #dchrome stop:nth-child(1){stop-color:#cfe6ff}:root[data-mode=dark] #dchrome stop:nth-child(2){stop-color:#4f7598}
+:root[data-mode=dark] #dchrome stop:nth-child(3){stop-color:#9ec3e6}:root[data-mode=dark] #dchrome stop:nth-child(4){stop-color:#25425e}
+:root[data-mode=dark] #dglass stop:nth-child(1){stop-color:#bfe6ff;stop-opacity:.26}:root[data-mode=dark] #dglass stop:nth-child(2){stop-color:#8cc8f0;stop-opacity:.16}
+:root[data-mode=dark] #dglass stop:nth-child(3){stop-color:#5aa8e6;stop-opacity:.1}
+:root[data-mode=dark] #ddome stop:nth-child(1){stop-color:#d6f1ff}:root[data-mode=dark] #ddome stop:nth-child(2){stop-color:#5fb4ee}
+:root[data-mode=dark] #ddome stop:nth-child(3){stop-color:#1a4f8c}:root[data-mode=dark] #ddome stop:nth-child(4){stop-color:#0b2748}
 :root[data-mode=dark] .dial .well{fill:#04182c99}
-:root[data-mode=dark] .dial path.wd{fill:url(#dglassN);stroke:color(display-p3 0.70 0.88 1 / 0.45)}
-:root[data-mode=dark] .dial path.wd.on{fill:url(#dplasma);stroke:#ffd1f4}
+:root[data-mode=dark] .dial path.wd{stroke:color(display-p3 0.70 0.88 1 / 0.45)}
+:root[data-mode=dark] .dial path.wd.on{stroke:#ffd1f4}
 :root[data-mode=dark] .dial .gl{opacity:.22}
-:root[data-mode=dark] .dial .dhub .dome{fill:url(#ddomeN)}
 :root[data-mode=dark] .dial .dhub .shine{opacity:.35}
 
 /* 고른 소리 표시줄: 시안 C의 유리 알약 + 시안 B의 기술 표식 칩 */

@@ -24,8 +24,7 @@
 .cstrip .ci{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;fill:none;stroke:var(--gray);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .bctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:18px}
 .dial{width:min(100%,360px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
-.dial .wd{fill:var(--off);cursor:pointer;transition:fill .15s}
-.dial .wd.on{fill:var(--acc)}
+.dial .wd{cursor:pointer}
 .dial .wd:focus-visible{outline:none;stroke:var(--ink);stroke-width:2}
 .dial text{font:700 13px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;fill:var(--ink);pointer-events:none;letter-spacing:.02em}
 .dial text.on{fill:var(--on-ink)}
