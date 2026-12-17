@@ -13,6 +13,8 @@
 | Clouds over a lake | Cloud band (cut out) | https://wordpress.org/photos/photo/1676b067ef/ | CC0 1.0 |
 | Green mountains and deep valleys — Francisco Mora Hernández | Back hills (mirrored left–right, sky cut out) and the meadow under the front grass (cropped) | https://wordpress.org/photos/photo/1186b04da9/ | CC0 1.0 |
 | Front grass blades | Drawn for this page (colours sampled from the meadow photo above) | — | Same as the code (MIT) |
+| JetBrains Mono — The JetBrains Mono Project Authors | Font of the sound tag on the dial readout (bold, Latin subset; `assets/jetbrains-mono-bold.woff2`) | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1 — `OFL-JetBrainsMono.txt` |
+| Instrument dial body, centre ball and readout plate (`assets/dial-body.webp`, `dial-ball.webp`, `dial-bar.webp`) | Rendered for this page; lit with the "Monochrome Studio 02" HDRI by Poly Haven (https://polyhaven.com/a/monochrome_studio_02), which is not shipped | — | Renders: same as the code (MIT). HDRI: CC0 1.0 |
 | Full Moon, Apollo 11 — NASA | Moon texture (cropped, greyscale) | NASA 3D Resources (github.com/nasa/NASA-3D-Resources) | Public domain (U.S. Government work) |
 
 The fonts are subset (only the glyphs the page uses) and embedded as WOFF2. Under the OFL they may be used, modified and redistributed, but not sold on their own; the full license texts are in the `OFL-*.txt` files.
