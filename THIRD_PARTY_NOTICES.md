@@ -7,6 +7,7 @@
 | FluidR3_GM SoundFont — Frank Wen | FELT and BRSS instrument samples | FluidR3_GM General MIDI SoundFont | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). **Modified**: shortened, resampled, normalized, and a felt/lowpass character added. |
 | Tiny5 Duo — The Tiny5 Project Authors | Latin display font (subset) | https://github.com/Gissio/font_Tiny5 | SIL Open Font License 1.1 — `OFL-Tiny5.txt` |
 | Bagel Fat One — The Bagel Fat Project Authors | Korean display font (subset) | https://github.com/JAMO-TYPEFACE/BagelFat | SIL Open Font License 1.1 — `OFL-BagelFatOne.txt` |
+| Snare, closed and open hi-hat — menegass (freesound.org 100058, 100053, 100055), via the Sample Pi pack of Sonic Pi samples | Snare, hi-hat and open hi-hat drums (`assets/snare.wav`, `hat-closed.wav`, `hat-open.wav`: trimmed, normalized, faded, mono 44.1 kHz WAV) | https://github.com/alex-esc/sample-pi | CC0 1.0 |
 | "Gun reload sounds" (shotguncock.wav) — SpringySpringo | Gunload one-shot | https://opengameart.org/content/gun-reload-sounds | CC0 1.0 |
 | "Soda, Soft Drinks & Cans Crushing" sample pack — muted.io | Soda one-shot | https://muted.io/soda | CC0 1.0 |
 | Clouds over a lake | Cloud band (cut out) | https://wordpress.org/photos/photo/1676b067ef/ | CC0 1.0 |

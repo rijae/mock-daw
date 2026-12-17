@@ -15,7 +15,7 @@
   - `keys-synth` 건반 오디오와 녹음 샘플, `keys-voices` 음색들(FELT 펠트 피아노, EP 일렉 피아노 등), `keys-play` 건반 누르기, `keys-dial` 음색 다이얼, `keys-fx` 효과 띠와 피치 휠, `keys-tempo` 박자 맞추기, `mic-sync` 마이크로 템포·박 찾아 드럼 맞추기(`mic-worklet`은 그 오디오 처리기)
   - `fold` 접기, `keyboard-shortcuts`, `oneshot` 원샷 LP, `boot` 시작
   - `moon` 달 사진 위치, `fruits` 복셀 과일, `sky-hdr` 하늘, `flow` 재생 막대·되돌리기, `parallax`, `grade` 색 보정, `tide` 물 차오르기, `sw-register` 오프라인 설치
-- `assets/`: 글꼴, 사진, 건반 샘플(`felt-*.m4a`, `brss-*.m4a`), 원샷 녹음(`gunload.wav`, `soda.wav`).
+- `assets/`: 글꼴, 사진, 건반 샘플(`felt-*.m4a`, `brss-*.m4a`), 드럼 샘플(`snare.wav`, `hat-closed.wav`, `hat-open.wav`), 원샷 녹음(`gunload.wav`, `soda.wav`).
 - `sw.js`: 오프라인 캐시. 코드는 늘 새로 받고, `assets/`를 바꿀 때만 `VERSION`을 올린다.
 
 ## 라이선스

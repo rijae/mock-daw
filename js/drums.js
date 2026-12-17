@@ -5,7 +5,15 @@ const marks = [];
 const stepDur = () => 60 / st.bpm / 4;
 const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
 let openHat = null;   // 지금 열려 울리고 있는 하이햇(닫힌 하이햇이 오면 멈춘다)
+// 스네어·하이햇은 실제 드럼을 녹음한 샘플(CC0, Sonic Pi 샘플 묶음 / freesound menegass)을 쓴다. 받기 전이거나 받지 못하면 예전 합성 소리로 친다
+const DSMP = { s: "assets/snare.wav", h: "assets/hat-closed.wav", o: "assets/hat-open.wav" }, DBUF = {};
+setTimeout(() => { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
+  for (const k in DSMP) fetch(DSMP[k]).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => {
+    try { const pr = oc.decodeAudioData(ab, ok, no); if (pr && pr.then) pr.then(ok, no); } catch (e) { no(e); } })).then(b => { DBUF[k] = b; }).catch(() => {}); }, 100);
 const voices = (c, out) => {
+  // 샘플 한 번 치기: 칠 때마다 세기와 높이를 아주 조금씩 달리해 기계처럼 똑같이 들리지 않게
+  const smp = (k, t, gain) => { const src = c.createBufferSource(), g = c.createGain(); src.buffer = DBUF[k]; src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.02;
+    g.gain.value = gain * (0.94 + Math.random() * 0.08); src.connect(g).connect(out); src.start(t); return { src, g }; };
   const choke = t => { const o = openHat; if (!o || o.t >= t) return; openHat = null;
     o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0.0001, t, 0.012); o.srcs.forEach(x => { try { x.stop(t + 0.08); } catch (e) {} }); };
   const b = c.createBuffer(1, RATE, RATE), d = b.getChannelData(0); for (let x = 0; x < d.length; x++) d[x] = Math.random() * 2 - 1;
@@ -14,11 +22,12 @@ const voices = (c, out) => {
   return {
     k: t => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
       env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
-    s: t => { hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
+    s: t => { if (DBUF.s) { smp("s", t, 0.8); return; } hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
-    h: t => { hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
+    h: t => { if (DBUF.h) smp("h", t, 0.6); else hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
     // 오픈 하이햇: 808처럼 금속 사각파 여섯이 맞부딪히는 쇳소리 + 쉬익 하는 잡음이 길게(약 0.6초) 이어진다
-    o: t => { choke(t); const g = c.createGain(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ng = c.createGain(), nf = c.createBiquadFilter();
+    o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.5); openHat = { g, t, srcs: [src] }; return; }
+      const g = c.createGain(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ng = c.createGain(), nf = c.createBiquadFilter();
       bp.type = "bandpass"; bp.frequency.value = 10000; bp.Q.value = 0.9; hp.type = "highpass"; hp.frequency.value = 7000;
       const oscs = [205.3, 304.4, 369.6, 522.7, 540, 800].map(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr * 1.7; o.connect(bp); o.start(t); o.stop(t + 0.7); return o; });
       const n = c.createBufferSource(); n.buffer = b; nf.type = "highpass"; nf.frequency.value = 8500; ng.gain.value = 0.55; n.connect(nf).connect(ng).connect(hp); n.start(t, Math.random() * 0.3); n.stop(t + 0.7);
