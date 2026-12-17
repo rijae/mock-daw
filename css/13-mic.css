@@ -11,7 +11,7 @@
 .mstat{order:4;width:100%;margin:-2px 0 0;padding:0 4px;color:var(--gray);font:600 14px/1.35 var(--body);font-variant-numeric:tabular-nums}
 .mstat[hidden]{display:none}
 .mstat[data-k=lock]{color:var(--ink)}
-.mstat[data-k=lock]::before{content:"● ";color:color(display-p3 0.222 0.636 0.071)}
+.mstat[data-k=lock] #mstxt::before{content:"● ";color:color(display-p3 0.222 0.636 0.071)}
 .mstat[data-k=err]{color:color(display-p3 0.780 0.160 0.160)}
 :root[data-mode=dark] .mstat[data-k=err]{color:color(display-p3 1.000 0.560 0.520)}
 @media (prefers-reduced-motion:reduce){.mic svg{animation:none!important}}

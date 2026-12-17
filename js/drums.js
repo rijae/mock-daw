@@ -49,12 +49,12 @@ const draw = () => {
 const stop = () => { playing = false; clearInterval(timer); marks.length = 0; clearMark();
   $("pl").textContent = "재생"; $("play").title = "재생"; $("pi").setAttribute("d", "M7 4.5v15l13-7.5z"); $("play").setAttribute("aria-pressed", "false");
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; };
-const start = async (delay = 0.06) => {   // delay: 첫 박까지 남은 초
+const start = async (delay = 0.06, at = null) => {   // delay: 첫 박까지 남은 초. at: 오디오가 깨어난 뒤 첫 칸을 놓을 시각을 돌려주는 함수(마이크 싱크가 박에 맞출 때)
   try {
     __session();
     playing = true; meta();
     ensure(); await dc.resume();
-    step = 0; next = dc.currentTime + delay; marks.length = 0; tick(); clearInterval(timer); timer = setInterval(tick, 25);
+    step = 0; const t0 = at ? at() : null; next = t0 != null ? Math.max(dc.currentTime + 0.02, t0) : dc.currentTime + delay; marks.length = 0; tick(); clearInterval(timer); timer = setInterval(tick, 25);   // 깨어나는 데 걸린 시간만큼 밀리지 않게, 첫 칸 시각은 깨어난 뒤에 정한다
   } catch (e) { playing = false; $("pl").textContent = "소리를 켤 수 없어요"; $("play").title = "소리를 켤 수 없어요"; return; }
   requestAnimationFrame(draw);
   $("pl").textContent = "정지"; $("play").title = "정지"; $("pi").setAttribute("d", "M6 5h12v14H6z"); $("play").setAttribute("aria-pressed", "true");
