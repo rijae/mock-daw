@@ -14,7 +14,8 @@ const DIAL_DEFS = `<defs>` +
   `<radialGradient id="dplasma" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${RO}"><stop offset=".38" stop-color="#3a1cff"/><stop offset=".56" stop-color="#b13cff"/><stop offset=".78" stop-color="#ff58d8"/><stop offset=".93" stop-color="#ffd1f4"/><stop offset="1" stop-color="#fff"/></radialGradient>` +
   `<clipPath id="dselc"><path id="dselp"/></clipPath><clipPath id="domec"><path d="M${CX - BALL} ${CY} A${BALL} ${BALL} 0 0 1 ${CX + BALL} ${CY} Z"/></clipPath></defs>`;
 $("bps").innerHTML = PLZ_DEFS + DIAL_DEFS +
-  `<image class="dimg" href="assets/dial-body.webp" x="0" y="0" width="340" height="186" preserveAspectRatio="none" aria-hidden="true"/>` +
+  `<image class="dimg day" href="assets/dial-body.webp" x="0" y="0" width="340" height="186" preserveAspectRatio="none" aria-hidden="true"/>` +
+  `<image class="dimg night" href="assets/dial-body-night.webp" x="0" y="0" width="340" height="186" preserveAspectRatio="none" aria-hidden="true"/>` +
   ORDER.map((k, i) => { const a0 = Math.PI + i * span + 0.016, a1 = Math.PI + (i + 1) * span - 0.016;
     const d = sector(a0, a1, RO - 0.6, RI + 0.6), c = pt(RI + (RO - RI) * 0.38, (a0 + a1) / 2).split(" ");
     const plz = BASS[k].bass ? `<clipPath id="cl-${k}"><path d="${d}"/></clipPath><g class="plz" id="pz-${k}" clip-path="url(#cl-${k})" aria-hidden="true"><g filter="url(#plzf)">` +
@@ -25,7 +26,8 @@ $("bps").innerHTML = PLZ_DEFS + DIAL_DEFS +
     return `<circle class="emb" fill="#ff7ae8" id="em-${k}" cx="${e[0]}" cy="${e[1]}" r="1.9" aria-hidden="true"/>`; }).join("") +
   ORDER.map((k, i) => { const m = Math.PI + (i + 0.5) * span, deg = m * 180 / Math.PI, flip = m < 1.5 * Math.PI;
     return `<text id="bt-${k}" text-anchor="middle" dominant-baseline="central" transform="translate(${pt((RO + RI) / 2 + 2, m).replace(" ", ",")}) rotate(${flip ? deg + 180 : deg})">${BASS[k].n}</text>`; }).join("") +
-  `<image class="dball" href="assets/dial-ball.webp" x="${CX - 56.25}" y="${CY - 56.25}" width="112.5" height="112.5" clip-path="url(#domec)" aria-hidden="true"/>` +
+  `<image class="dball day" href="assets/dial-ball.webp" x="${CX - 56.25}" y="${CY - 56.25}" width="112.5" height="112.5" clip-path="url(#domec)" aria-hidden="true"/>` +
+  `<image class="dball night" href="assets/dial-ball-night.webp" x="${CX - 56.25}" y="${CY - 56.25}" width="112.5" height="112.5" clip-path="url(#domec)" aria-hidden="true"/>` +
   `<circle class="dled" id="dled" r="2.1" fill="#ff7ae8" aria-hidden="true"/>`;
 // 고른 칸: 플라즈마 줄기(칸 모양으로 잘림)와 가운데 바늘을 그 칸으로 옮긴다
 const TAG = { reese: "BASS · SC+", "808": "BASS · SC", "303": "BASS · SC", lead: "LEAD", sld: "LEAD", ssaw: "POLY", stld: "LEAD · STUTTER", brss: "POLY · SAMPLE", crush: "POLY · PLUCK", felt: "POLY · SAMPLE", ep: "POLY · FM" };
