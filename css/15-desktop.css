@@ -78,3 +78,7 @@ header{position:relative}
 :root[data-mode=dark] .mbtn:not([aria-pressed=true]),:root[data-mode=dark] .mlearn:not(.on){background:#ffffff1a;border-color:#ffffff40;color:#fff}
 :root[data-mode=dark] .mmap summary{color:#fff}
 :root[data-mode=dark] .mstatx{color:#ffffffb3}
+/* MIDI를 못 쓰는 브라우저: 안내 글만 */
+.midi.nomidi .mbtn,.midi.nomidi .sw,.midi.nomidi .mmap{display:none}
+.midi.nomidi .mstatx::before{content:"MIDI · ";font-weight:800;color:var(--ink)}
+:root[data-mode=dark] .midi.nomidi .mstatx::before{color:#fff}

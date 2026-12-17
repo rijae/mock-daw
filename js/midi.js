@@ -1,10 +1,19 @@
-/* MIDI(노트북·데스크톱의 Chrome·Edge·Firefox): Web MIDI로 연결된 장치를 받는다. 아이폰 Safari는 Web MIDI가 없어 이 줄이 보이지 않는다.
+/* MIDI: Web MIDI로 연결된 장치를 받는다(노트북·데스크톱의 Chrome·Edge·Firefox, 안드로이드 Chrome, 아이폰은 'Web MIDI Browser' 앱).
+   아이폰·맥 Safari에는 Web MIDI가 없어, 그때는 줄에 어디서 열면 되는지 알려 준다.
    - 건반: 누른 음 그대로의 높이로 Live Keys를 친다(화면 옥타브와 상관없이 실제 음높이). 피치벤드는 피치 휠로
    - 노브: CC 값으로 톤·길이·리버브·필터·비트크러시를 움직인다. 기본 번호가 있고, '학습'을 누른 뒤 노브를 돌리면 그 노브로 바뀐다
    - 클럭: 다른 장치·DAW가 보내는 MIDI 클럭(1박에 24틱)을 따라 드럼 템포와 박을 맞추고, 시작·멈춤도 따른다 */
-(() => {
-  const box = $("midi"); if (!box || !navigator.requestMIDIAccess) return;
+const midiInit = () => {
+  const box = $("midi"); if (!box || box.dataset.ready) return;
   box.hidden = false;
+  if (!navigator.requestMIDIAccess) {   // MIDI를 못 쓰는 브라우저: 줄은 보여 주고, 어디서 열면 되는지 알려 준다
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+    box.classList.add("nomidi"); const st = $("midiStat"); st.dataset.k = "";
+    st.textContent = ios ? "아이폰·아이패드의 브라우저는 MIDI를 지원하지 않아요. App Store의 'Web MIDI Browser' 앱으로 이 주소를 열면 MIDI 건반(USB·블루투스)을 쓸 수 있어요"
+      : safari ? "Safari는 MIDI를 지원하지 않아요. Chrome·Edge로 열거나, Safari 확장 프로그램 'Web MIDI for Safari'를 켜 주세요"
+      : "이 브라우저는 MIDI를 지원하지 않아요. Chrome·Edge·Firefox로 열어 주세요";
+    return; }
+  box.dataset.ready = "1"; box.classList.remove("nomidi");
   const KEY = "mini-beat-midi-v1", T = [["tone", "톤"], ["len", "길이"], ["rev", "리버브"], ["lp", "필터"], ["crush", "비트크러시"]];
   let cfg = { on: false, clock: false, map: { tone: 74, len: 72, rev: 91, lp: 1, crush: 93 } };
   try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && v.map) cfg = { ...cfg, ...v, map: { ...cfg.map, ...v.map } }; } catch (e) {}
@@ -73,4 +82,8 @@
   setInterval(() => { if (cfg.on) devices(); }, 700);   // 클럭 템포 표시를 갱신
   paint(); if (cfg.on) enable();   // 한 번 허용했으면 다음에 열 때 바로 켠다
   window.__midi = { handle };   // 확인용
-})();
+};
+midiInit();
+// 'Web MIDI Browser' 같은 앱은 MIDI 기능을 페이지가 열린 뒤에 끼워 넣기도 해서, 잠시 뒤에도 살핀다
+// 잠시 뒤 몇 차례 더 살핀다
+[600, 1500, 4000].forEach(ms => setTimeout(() => { if (navigator.requestMIDIAccess && !$("midi").dataset.ready) midiInit(); }, ms));
