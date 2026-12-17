@@ -1,0 +1,24 @@
+/* 마이크 싱크 버튼: TAP 옆의 동그란 유리 단추. 켜면 파란 유리, 박을 잡으면 박마다 마이크가 톡 뛴다 */
+.mic{display:grid;place-items:center;color:var(--ink)}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.mic[aria-pressed=true],:root[data-mode=dark] .mic[aria-pressed=true]{background:radial-gradient(120% 70% at 50% 0%,#ffffff52 0 46%,#ffffff00 50%),linear-gradient(180deg,color(display-p3 0.300 0.720 1.000),color(display-p3 0.060 0.480 0.860));border-color:color(display-p3 0.059 0.420 0.780);color:#fff}
+.mic[aria-pressed=true] svg{filter:drop-shadow(0 1px 1.5px color(display-p3 0.020 0.200 0.400 / 0.6))}
+.mic[aria-pressed=true]:not(.lock) svg{animation:miclisten 1.3s ease-in-out infinite}   /* 박을 찾는 동안은 천천히 숨 쉰다 */
+.mic.lock.beat svg{animation:micbeat .18s ease-out}
+@keyframes miclisten{50%{opacity:.45}}
+@keyframes micbeat{0%{transform:scale(1.3)}100%{transform:scale(1)}}
+/* 상태 한 줄: 재생 줄 바로 아래 */
+.mstat{order:4;width:100%;margin:-2px 0 0;padding:0 4px;color:var(--gray);font:600 14px/1.35 var(--body);font-variant-numeric:tabular-nums}
+.mstat[hidden]{display:none}
+.mstat[data-k=lock]{color:var(--ink)}
+.mstat[data-k=lock]::before{content:"● ";color:color(display-p3 0.222 0.636 0.071)}
+.mstat[data-k=err]{color:color(display-p3 0.780 0.160 0.160)}
+:root[data-mode=dark] .mstat[data-k=err]{color:color(display-p3 1.000 0.560 0.520)}
+@media (prefers-reduced-motion:reduce){.mic svg{animation:none!important}}
+/* 폭 420px 아래 폰: 버튼이 하나 늘어 템포 칸이 비좁아지므로 단추와 간격을 조금 줄여 숫자가 TAP 밑으로 파고들지 않게 */
+@media (max-width:419px){
+  .sh .transport{gap:6px}
+  .sh #play,.sh .transport .tap{width:42px;height:42px}
+  .sh .tempo{height:42px;gap:6px;padding:0 8px}
+  .sh #bpm{min-width:26px}
+}

@@ -92,5 +92,29 @@ const BASS = {
     nb.connect(nf).connect(ng).connect(out); nb.start(t); nb.stop(t + 0.1);
     out.gain.value = 0.75;
     return { set() {}, stop(t) { const r = 0.12 + bs.len * 0.9; fade(env.gain, t, r); try { src.stop(t + r + 0.05); } catch (e) {} } }; } },   // R: 길이에 따라 120ms~1s, 댐퍼가 천천히 내려앉는다
+  ep: { n: "EP", poly: true, oct: 4, make(c, f, t, reg) {   // 전자 피아노(로즈 계열): 쇠막대(tine)를 치는 FM 소리. 치는 순간 '팅' 하는 쇳소리가 빠르게 사라지고 둥근 몸통이 남는다. 톤은 쇳소리·으르렁(바크), 길이는 여운
+    const out = c.createGain(), env = c.createGain(), body = c.createBiquadFilter(), hi = c.createBiquadFilter();
+    const low = Math.min(1, Math.max(0, (262 - f) / 200)), dec = (1.1 + bs.len * 3.6) * Math.min(1.8, (262 / f) ** 0.4);   // 낮은 음일수록 더 오래 울린다
+    const car = c.createOscillator(), mod = c.createOscillator(), mi = c.createGain();   // 몸통: 같은 높이의 사인이 사인을 흔든다(비율 1)
+    car.type = "sine"; mod.type = "sine"; car.frequency.value = f; mod.frequency.value = f; reg(car, 0); reg(mod, 0);
+    const pk = f * (0.9 + bs.tone * 2.4 + low * bs.tone * 1.5), rest = f * (0.12 + bs.tone * 0.35);   // 세게 친 직후 배음이 많다가 금방 둥글어진다. 낮은 음은 톤을 올리면 으르렁댄다
+    mi.gain.setValueAtTime(pk, t); mi.gain.exponentialRampToValueAtTime(Math.max(1, rest), t + 0.12 + bs.len * 0.25);
+    mod.connect(mi).connect(car.frequency);
+    const parts = [car, mod];
+    if (f * 14 < 15000) { const tn = c.createOscillator(), tg = c.createGain(), ti = c.createGain();   // 쇠막대: 높은 배음(비율 14)이 치는 순간에만 '팅'
+      tn.type = "sine"; tn.frequency.value = f * 14; reg(tn, 0); ti.gain.setValueAtTime(f * (2 + bs.tone * 4), t); ti.gain.exponentialRampToValueAtTime(1, t + 0.035);
+      tn.connect(ti).connect(car.frequency); parts.push(tn);
+      const ping = c.createOscillator(); ping.type = "sine"; ping.frequency.value = f * 7; reg(ping, 0);   // 쇳소리 자체도 아주 조금 들린다
+      tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(0.05 + bs.tone * 0.07, t + 0.002); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      ping.connect(tg).connect(env); parts.push(ping); }
+    body.type = "lowpass"; body.Q.value = 0.5; body.frequency.value = 2600 + bs.tone * 6000; hi.type = "highshelf"; hi.frequency.value = 3200; hi.gain.value = -4 + bs.tone * 4;
+    env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + 0.003); env.gain.exponentialRampToValueAtTime(0.55, t + 0.25); env.gain.setTargetAtTime(0.0001, t + 0.25, dec / 3);
+    const amp = c.createGain(); amp.gain.value = 0.5 * (1 - 0.4 * low);   // 낮은 음은 으르렁(드라이브)으로 커지는 만큼 덜어 낸다
+    car.connect(amp).connect(drive(c, 1 + bs.tone * low * 2.2)).connect(env);
+    env.connect(body).connect(hi).connect(out);
+    if (c.createStereoPanner) { const pan = c.createStereoPanner(), lfo = c.createOscillator(), dep = c.createGain();   // 좌우로 천천히 오가는 트레몰로
+      lfo.frequency.value = 4.6; dep.gain.value = 0.22; lfo.connect(dep).connect(pan.pan); out.connect(pan).connect(master); parts.push(lfo); } else out.connect(master);
+    out.gain.value = 1; parts.forEach(o => o.start(t));
+    return { set() {}, stop(t) { const r = 0.08 + bs.len * 0.5; fade(env.gain, t, r); parts.forEach(o => { try { o.stop(t + r + 0.05); } catch (e) {} }); } }; } },   // R: 댐퍼가 내려앉으며 80~580ms
 };
 const NAMES = ["도", "", "레", "", "미", "파", "", "솔", "", "라", "", "시"], LET = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];

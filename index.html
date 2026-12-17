@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="모의DAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2a8cff">
-<meta name="claude:search" content="A 16-step drum machine page that plays kick, snare, closed hi-hat, 808 cowbell and castanet patterns with synthesized sounds. Tap squares in a grid to turn steps on and off, press play, change the tempo and load rock, house or hip-hop presets. A half-wheel dial picks the sound and a one-octave piano keyboard plays live Reese, 808 and 303 acid bass, a sampled felt piano, a tempo-synced stutter lead, a soft sine-like 70s lead, a pure sine lead, a seven-voice supersaw, a sampled brass section and a bitcrushed pluck, with a spring-back pitch wheel and collapsible sections. A Oneshot section shows two small LP turntables, a ten-second exhaust whoosh with a hard attack and a sub drop: tap a record to play it and it spins clockwise, twist it counterclockwise for a tape-stop that winds the record back. It has a glossy Frutiger Aero look: a sky-blue to grass-green gradient with soft bubbles a clear, glassy water splash across the bottom, voxel lemons and limes (voxel watermelons at night), rounded type, translucent glass panels, aqua gel buttons and a green play orb, with a deep teal night version, and it remembers the pattern in the browser.">
+<meta name="claude:search" content="A 16-step drum machine page that plays kick, snare, closed hi-hat, 808 cowbell and castanet patterns with synthesized sounds. Tap squares in a grid to turn steps on and off, press play, change the tempo and load rock, house or hip-hop presets. A microphone button listens to music playing nearby, detects its tempo and beat, and locks the drum tempo and beat to it. A half-wheel dial picks the sound and a one-octave piano keyboard plays live Reese, 808 and 303 acid bass, a sampled felt piano, an FM electric piano with a bell-like tine attack and stereo tremolo, a tempo-synced stutter lead, a soft sine-like 70s lead, a pure sine lead, a seven-voice supersaw, a sampled brass section and a bitcrushed pluck, with a spring-back pitch wheel and collapsible sections. A Oneshot section shows two small LP turntables, a ten-second exhaust whoosh with a hard attack and a sub drop: tap a record to play it and it spins clockwise, twist it counterclockwise for a tape-stop that winds the record back. It has a glossy Frutiger Aero look: a sky-blue to grass-green gradient with soft bubbles a clear, glassy water splash across the bottom, voxel lemons and limes (voxel watermelons at night), rounded type, translucent glass panels, aqua gel buttons and a green play orb, with a deep teal night version, and it remembers the pattern in the browser.">
 <link rel="stylesheet" href="css/01-base.css">
 </head>
 <body>
@@ -48,7 +48,8 @@
     <button id="play" type="button" aria-pressed="false" title="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pi" d="M7 4.5v15l13-7.5z"/></svg><span id="pl" class="sr">재생</span></button>
     <div class="tempo"><label for="bpm">템포</label><input id="bpm" type="range" min="60" max="180" step="1" value="100"><span id="bpmv">100</span></div>
     <button class="tap" id="tap" type="button" aria-label="네 번 탭해서 템포와 박자 맞추기" title="네 번 탭해서 싱크"><span id="tapn" class="tx">TAP</span></button>
-  </div><button class="fold" type="button" data-f="drum" aria-controls="drum-body" aria-expanded="true" aria-label="Drums 접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button></div>
+    <button class="tap mic" id="mic" type="button" aria-pressed="false" aria-label="마이크로 템포와 박자 맞추기" title="마이크로 템포와 박자 맞추기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></button>
+  </div><output class="mstat" id="mstat" aria-live="polite" hidden></output><button class="fold" type="button" data-f="drum" aria-controls="drum-body" aria-expanded="true" aria-label="Drums 접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button></div>
 <div id="drum-body" class="fb"><div class="fi">
 <section class="tools top" aria-label="패턴">
   <h2 class="sr">패턴</h2>
@@ -127,6 +128,7 @@
 <script src="js/keys-dial.js"></script>
 <script src="js/keys-fx.js"></script>
 <script src="js/keys-tempo.js"></script>
+<script src="js/mic-sync.js"></script>
 <script src="js/fold.js"></script>
 <script src="js/keyboard-shortcuts.js"></script>
 <script src="js/oneshot.js"></script>
@@ -155,6 +157,7 @@
 <div class="tide-edge" id="tideEdge" aria-hidden="true"><span></span></div>
 <div class="tide" id="tide" aria-hidden="true"><svg id="tideSvg" preserveAspectRatio="none"><path id="tideLine"/><g id="tideBub"></g></svg></div>
 <link rel="stylesheet" href="css/12-tide.css">
+<link rel="stylesheet" href="css/13-mic.css">
 <script src="js/tide.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

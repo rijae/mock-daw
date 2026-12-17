@@ -1,10 +1,10 @@
 const BKEY = "mini-beat-bass-v1";
 let bs = { p: "reese", oct: 2, tone: 0.4, len: 0.4 };
-try { const v = JSON.parse(localStorage.getItem(BKEY) || "null"); if (v && ["reese", "808", "303", "lead", "sld", "ssaw", "stld", "brss", "crush", "felt"].includes(v.p)) bs = { p: v.p, auto: !!v.auto, lp: Math.min(1, Math.max(0, +v.lp || 0)), octs: v.octs || {}, sets: v.sets || {}, oct: Math.min(6, Math.max(0, +v.oct || 2)), tone: Math.min(1, Math.max(0, +v.tone || 0)), len: Math.min(1, Math.max(0, +v.len || 0)) }; } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem(BKEY) || "null"); if (v && ["reese", "808", "303", "lead", "sld", "ssaw", "stld", "brss", "crush", "felt", "ep"].includes(v.p)) bs = { p: v.p, auto: !!v.auto, lp: Math.min(1, Math.max(0, +v.lp || 0)), octs: v.octs || {}, sets: v.sets || {}, oct: Math.min(6, Math.max(0, +v.oct || 2)), tone: Math.min(1, Math.max(0, +v.tone || 0)), len: Math.min(1, Math.max(0, +v.len || 0)) }; } catch (e) {}
 const bsave = () => { try { localStorage.setItem(BKEY, JSON.stringify(bs)); } catch (e) {} };
 let bc = null, master = null, fx = null, crushV = 0, revV = 0, lpV = 0;
 const actx = () => {
-  if (!bc) { if (navigator.audioSession) navigator.audioSession.type = "playback";
+  if (!bc) { __session();
     bc = new (window.AudioContext || window.webkitAudioContext)(); const comp = bc.createDynamicsCompressor(); master = bc.createGain(); master.gain.value = 0.8;
     const sum = bc.createGain(), dry = bc.createGain(); master.connect(dry).connect(sum);
     const lp = bc.createBiquadFilter(), conv = bc.createConvolver(), rw = bc.createGain(), out = bc.createGain();   // 깎은 소리 → 로우패스 → 원음 + 리버브

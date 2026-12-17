@@ -51,7 +51,7 @@ const stop = () => { playing = false; clearInterval(timer); marks.length = 0; cl
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; };
 const start = async (delay = 0.06) => {   // delay: 첫 박까지 남은 초
   try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    __session();
     playing = true; meta();
     ensure(); await dc.resume();
     step = 0; next = dc.currentTime + delay; marks.length = 0; tick(); clearInterval(timer); timer = setInterval(tick, 25);

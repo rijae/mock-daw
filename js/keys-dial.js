@@ -1,4 +1,4 @@
-const ORDER = ["reese", "808", "303", "lead", "sld", "ssaw", "stld", "brss", "crush", "felt"], CX = 170, CY = 176, RO = 168, RI = 62;
+const ORDER = ["reese", "808", "303", "lead", "sld", "ssaw", "stld", "brss", "crush", "felt", "ep"], CX = 170, CY = 176, RO = 168, RI = 62;
 const pt = (r, a) => (CX + r * Math.cos(a)).toFixed(1) + " " + (CY + r * Math.sin(a)).toFixed(1);
 const span = Math.PI / ORDER.length;
 $("bps").innerHTML = ORDER.map((k, i) => { const a0 = Math.PI + i * span + 0.012, a1 = Math.PI + (i + 1) * span - 0.012, m = (a0 + a1) / 2, deg = m * 180 / Math.PI, flip = m < 1.5 * Math.PI;
@@ -11,7 +11,7 @@ const bpaint = () => { ORDER.forEach(k => { const on = bs.p === k, w = $("bp-" +
 const pick = p => { if (p === bs.p || !BASS[p]) return;   // 소리마다 마지막 옥타브, 톤, 길이를 따로 기억한다
   bs.octs = { ...(bs.octs || {}), [bs.p]: bs.oct }; bs.sets = { ...(bs.sets || {}), [bs.p]: { tone: bs.tone, len: bs.len } };
   bs.p = p; bs.oct = bs.octs[bs.p] ?? BASS[bs.p].oct ?? 2; const k = bs.sets[bs.p] || {}; bs.tone = k.tone ?? 0.4; bs.len = k.len ?? 0.4; bpaint(); splash(p); };
-const SPLASH = { reese: "리즈 베이스", "808": "808 베이스", "303": "303 애시드 베이스", lead: "사각파 리드", sld: "사인파 리드", ssaw: "수퍼쏘우", stld: "스터터 리드", brss: "브라스", crush: "쫀쫀 플럭", felt: "펠트 피아노" };
+const SPLASH = { reese: "리즈 베이스", "808": "808 베이스", "303": "303 애시드 베이스", lead: "사각파 리드", sld: "사인파 리드", ssaw: "수퍼쏘우", stld: "스터터 리드", brss: "브라스", crush: "쫀쫀 플럭", felt: "펠트 피아노", ep: "일렉 피아노" };
 let splashT = 0;
 const splash = p => { const el = $("splash"); el.innerHTML = `<span class="tx">${SPLASH[p] || BASS[p].n}</span>`;
   el.classList.remove("out"); el.classList.add("show"); clearTimeout(splashT);
