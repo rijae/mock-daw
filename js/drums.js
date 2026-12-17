@@ -20,7 +20,8 @@ const voices = (c, out) => {
   const hit = (t, type, freq, peak, dur) => { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     n.buffer = b; f.type = type; f.frequency.value = freq; env(g, t, peak, dur); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.02); };
   return {
-    k: t => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    k: t => { if (window.__kickAt) window.__kickAt(t, c);   // 베이스 사이드체인과 플라즈마
+      const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
       env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
     s: t => { if (DBUF.s) { smp("s", t, 1.1); return; } hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },

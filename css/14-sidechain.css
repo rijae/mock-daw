@@ -1,0 +1,14 @@
+/* 사이드체인 플라즈마: 킥에 베이스가 눌리는 순간 베이스 칸 안쪽에서 빛 덩어리가 번져 나가며 사라진다.
+   두 겹(밝은 심 + 보랏빛 둘레)이 조금씩 다른 빠르기로 퍼지고, 잡음으로 일그러뜨린 가장자리가 전기처럼 일렁인다 */
+.dial .plz{pointer-events:none;opacity:0}
+.dial .plz circle{transform-box:fill-box;transform-origin:center;transform:scale(.05)}
+.dial .plz.go{animation:plzFade var(--plz,.35s) ease-out both}
+.dial .plz.go .pa{animation:plzGrow var(--plz,.35s) cubic-bezier(.12,.75,.3,1) both}
+.dial .plz.go .pb{animation:plzGrow2 var(--plz,.35s) cubic-bezier(.2,.6,.35,1) both}
+.dial .plz.cur.go{animation-name:plzFadeCur}   /* 지금 고른 베이스 칸은 더 밝게 */
+@keyframes plzFade{0%{opacity:0}8%{opacity:.85}45%{opacity:.7}100%{opacity:0}}
+@keyframes plzFadeCur{0%{opacity:0}6%{opacity:1}50%{opacity:.9}100%{opacity:0}}
+@keyframes plzGrow{0%{transform:scale(.08)}35%{transform:scale(1.05)}100%{transform:scale(1.8)}}
+@keyframes plzGrow2{0%{transform:scale(.04) rotate(0deg)}45%{transform:scale(.9) rotate(20deg)}100%{transform:scale(1.35) rotate(45deg)}}
+:root[data-mode=dark] .dial .plz{mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){.dial .plz{display:none}}

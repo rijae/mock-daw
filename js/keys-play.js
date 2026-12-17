@@ -6,7 +6,9 @@ const keyEl = n => $("k-" + n);
 const hz = n => 440 * 2 ** ((12 * (bs.oct + 1) + n - 69) / 12);
 const held = [], poly = new Map();
 let voice = null, bendV = 0;
-const spawn = (P, c, f, t) => { const list = [], reg = (o, b) => { o.detune.value = b + bendV; list.push([o, b]); }, v = P.make(c, f, t, reg);
+const spawn = (P, c, f, t) => { const list = [], reg = (o, b) => { o.detune.value = b + bendV; list.push([o, b]); };
+  // 베이스 계열(REESEBS·808BS·303BS)은 마스터 대신 '베이스 버스'로 내보낸다: 킥이 칠 때마다 사이드체인으로 눌리는 길
+  const m = master; if (P.bass && bassBus) master = bassBus; let v; try { v = P.make(c, f, t, reg); } finally { master = m; }
   v.bend = (cents, at) => list.forEach(([o, b]) => o.detune.setTargetAtTime(b + cents, at, 0.008)); return v; };
 const noteOn = n => { const c = actx(), t = c.currentTime, P = BASS[bs.p];
   if (P.poly) { if (poly.has(n)) poly.get(n).stop(t); poly.set(n, spawn(P, c, hz(n), t)); held.push(n); keyEl(n).classList.add("down"); return; }   // 플럭은 여러 음이 겹쳐 울린다

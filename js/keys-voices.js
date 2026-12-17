@@ -1,6 +1,6 @@
 const BASS_FALLBACK = (c, t) => ({ set() {}, stop() {} });
 const BASS = {
-  reese: { n: "REESEBS", glide: 0.03, make(c, f, t, reg) {   // 살짝 어긋난 톱니파 셋이 맥놀이하는 두꺼운 베이스
+  reese: { n: "REESEBS", bass: true, glide: 0.03, make(c, f, t, reg) {   // 살짝 어긋난 톱니파 셋이 맥놀이하는 두꺼운 베이스
     const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 180 + bs.tone * 2200; lp.Q.value = 2;
     const oscs = [-16, 0, 16].map(d => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; reg(o, d); o.connect(lp); o.start(t); return o; });
     const sub = c.createOscillator(), sg = c.createGain(); sub.type = "sine"; sub.frequency.value = f / 2; reg(sub, 0); sg.gain.value = 0.7; sub.connect(sg).connect(out); sub.start(t);
@@ -8,14 +8,14 @@ const BASS = {
     out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.3, t + 0.012);
     return { set(f, t, g) { oscs.forEach(o => o.frequency.setTargetAtTime(f, t, g / 3)); sub.frequency.setTargetAtTime(f / 2, t, g / 3); },
       stop(t) { const r = 0.05 + bs.len * 0.8; fade(out.gain, t, r); [...oscs, sub].forEach(o => o.stop(t + r + 0.05)); } }; } },
-  "808": { n: "808BS", glide: 0.09, make(c, f, t, reg) {   // 높은 음에서 뚝 떨어지는 사인파, 길게 울린다
+  "808": { n: "808BS", bass: true, glide: 0.09, make(c, f, t, reg) {   // 높은 음에서 뚝 떨어지는 사인파, 길게 울린다
     const o = c.createOscillator(), g = c.createGain(), out = c.createGain(); o.type = "sine"; reg(o, 0);
     o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
     const dec = 0.3 + bs.len * 2.4; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
     out.gain.value = 0.55; o.connect(g).connect(drive(c, 1 + bs.tone * 5)).connect(out).connect(master); o.start(t); o.stop(t + dec + 0.05);
     return { set(f, t, gl) { const p = o.frequency; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.exponentialRampToValueAtTime(f, t + gl); },
       stop(t) { fade(g.gain, t, 0.12); try { o.stop(t + 0.2); } catch (e) {} } }; } },
-  "303": { n: "303BS", glide: 0.06, make(c, f, t, reg) {   // 공명이 센 필터가 닫히며 꿀렁이는 애시드 라인
+  "303": { n: "303BS", bass: true, glide: 0.06, make(c, f, t, reg) {   // 공명이 센 필터가 닫히며 꿀렁이는 애시드 라인
     const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; o.frequency.value = f; reg(o, 0);
     const cut = 250 + bs.tone * 3200; lp.type = "lowpass"; lp.Q.value = 16;
     lp.frequency.setValueAtTime(cut * 2.6, t); lp.frequency.exponentialRampToValueAtTime(Math.max(90, cut * 0.3), t + 0.06 + bs.len * 0.7);
