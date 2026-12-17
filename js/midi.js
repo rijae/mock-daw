@@ -62,8 +62,9 @@ const midiInit = () => {
     if (s === 0xfa) { running = true; tickN = -1; return; }                 // 처음부터 시작
     if (s === 0xfb) { running = true; return; }                             // 이어서
     if (s === 0xfc) { running = false; if (cfg.clock && playing) stop(); return; }
-    // 런치패드 드럼 패드: 16번 채널의 C-1·C#-1·D-1(노트 0·1·2)은 건반이 아니라 킥·스네어·닫힌 하이햇을 바로 친다
-    if ((s & 0x0f) === 15 && (ty === 0x90 || ty === 0x80) && d[1] <= 2) { if (ty === 0x90 && d[2] > 0) pad(PADS[d[1]]); return; }
+    // 런치패드 드럼 패드: 16번 채널의 C-1·C#-1·D-1은 건반이 아니라 킥·스네어·닫힌 하이햇을 바로 친다.
+    // 노베이션(Components·런치패드)은 가운데 도(노트 60)를 C3로 적으므로 C-1은 노트 12, C#-1은 13, D-1은 14다
+    if ((s & 0x0f) === 15 && (ty === 0x90 || ty === 0x80) && d[1] >= 12 && d[1] <= 14) { if (ty === 0x90 && d[2] > 0) pad(PADS[d[1] - 12]); return; }
     if (ty === 0x90 && d[2] > 0) return nOn(d[1]);
     if (ty === 0x80 || (ty === 0x90 && d[2] === 0)) return nOff(d[1]);
     if (ty === 0xe0) { bendV = ((d[2] << 7 | d[1]) - 8192) / 8192 * 200; showBend(); return; }   // 피치벤드 ±2반음
