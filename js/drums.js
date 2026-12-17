@@ -1,5 +1,6 @@
 const RATE = 44100;
 let playing = false, shown = -1, dc = null, dv = null, timer = 0, step = 0, next = 0;
+let aT = 0, aN = 0, aCnt = 0, aSd = 0, aExp = NaN;   // 박 시계의 기준: aT 시각이 aN번째 칸
 const marks = [];
 const stepDur = () => 60 / st.bpm / 4;
 const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
@@ -32,7 +33,11 @@ const tick = () => {   // 화면이 가려지면 타이머가 느려지므로 �
   const ahead = document.hidden ? 1.5 : 0.12;
   while (next < dc.currentTime + ahead) {
     INST.forEach(([i]) => { if (st.pat[i][step] === "1" && audible(i)) dv[i](next); });
-    marks.push({ s: step, t: next }); step = (step + 1) % 16; next += stepDur();
+    marks.push({ s: step, t: next }); step = (step + 1) % 16;
+    // 칸 시각을 더해 가지 않고 '기준 시각 + 칸 수 × 칸 길이'로 매번 새로 곱해 낸다(덧셈 오차가 쌓일 틈이 없다).
+    // 템포가 바뀌었거나 마이크 싱크가 next를 당기고 밀었으면 그 자리를 새 기준으로 삼는다
+    const sd = stepDur(); if (sd !== aSd || next !== aExp) { aT = next; aN = aCnt; aSd = sd; }
+    aCnt++; next = aT + (aCnt - aN) * aSd; aExp = next;
   }
 };
 changed = () => {};

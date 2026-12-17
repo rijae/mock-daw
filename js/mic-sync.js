@@ -10,7 +10,7 @@
 (() => {
   const btn = $("mic"), stat = $("mstat");
   if (!btn) return;
-  const HIST = 1024;   // 어택 곡선을 기억하는 길이(약 12초)
+  const HIST = 2048;   // 어택 곡선을 기억하는 길이(약 22초): 오래 들을수록 한 박 길이가 정확해진다
   let on = false, starting = false, stream = null, src = null, node = null, sink = null, timer = 0, raf = 0;
   let hop = 512 / 44100, times = [], nov = [], nb = [[], [], []], prev = [[], [], []], level = 0;   // nov: 대역을 합친 어택(박 위치용), nb: 대역별 어택(템포용)
   let lock = null, cand = [], lastBeatK = null, dbg = null, wasPlaying = false, quietUntil = 0, prefer = 0, jump = null, flip = false;
@@ -42,7 +42,7 @@
   const LATK = "mini-beat-miclat-v1", HW = { k: 1, s: 0.8, h: 0.35, c: 0.6, t: 0.5 };
   let measured = null, cal = null, calTries = 0;
   try { const v = +localStorage.getItem(LATK); if (v > 0.003 && v < 0.45) measured = v; } catch (e) {}
-  const lagOf = (fr, hits) => {   // fr: [[시각, 어택]], hits: [[예약 시각, 무게]] → { lag, conf }
+  const lagOf = (fr, hits, ex = -1, sd = 0.125) => {   // sd: 드럼 한 칸 길이(드럼 무늬는 칸 단위로 되풀이되니 그 배수 자리에 메아리 봉우리가 선다)   // fr: [[시각, 어택]], hits: [[예약 시각, 무게]], ex: 음악 박이 겹쳐 보일 밀림(지금 보정값) → { lag, conf, uniq }
     if (fr.length < 60 || hits.length < 8) return null;
     const h = (fr[fr.length - 1][0] - fr[0][0]) / (fr.length - 1), v = fr.map(x => x[1]), o = new Float32Array(v.length);
     for (let i = 0; i < v.length; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 8); j <= Math.min(v.length - 1, i + 8); j++) { s += v[j]; n++; } o[i] = Math.max(0, v[i] - s / n); }
@@ -50,7 +50,10 @@
     const sc = []; for (let L = 0; L <= 0.4; L += 0.0025) { let s = 0; for (const [t, w] of hits) s += w * at(t + L); sc.push([L, s]); }
     let bi = 0; sc.forEach((x, i) => { if (x[1] > sc[bi][1]) bi = i; });
     const sv = sc.map(x => x[1]).sort((a, b) => a - b), med = sv[sv.length >> 1] || 1e-9;
-    let sec = 0; sc.forEach(([L, v]) => { if (Math.abs(L - sc[bi][0]) > 0.02 && v > sec) sec = v; });   // 둘째로 높은 봉우리: 음악 박과 우연히 겹친 것이면 봉우리가 여럿이다
+    // 둘째로 높은 봉우리와 비교해 확실할 때만 믿는다. 음악 박은 지금 보정값(ex)만큼 밀린 자리에 늘 겹쳐 보이므로, 가장 높은 봉우리가 거기가 아니면 그 자리는 비교에서 뺀다
+    const near = (L, c) => { const d = Math.abs(L - c) % sd; return Math.min(d, sd - d) < 0.02; };   // c 자리 또는 거기서 칸의 배수만큼 떨어진 자리
+    const away = Math.abs(sc[bi][0] - ex) > 0.025;
+    let sec = 0; sc.forEach(([L, v]) => { if (!near(L, sc[bi][0]) && !(away && near(L, ex)) && v > sec) sec = v; });
     return { lag: sc[bi][0] - h / 2, conf: sc[bi][1] / Math.max(1e-9, med), uniq: sc[bi][1] / Math.max(1e-9, sec) };   // 세기 칸의 가운데에서 소리가 났다고 본다(박 찾기와 같은 기준)
   };
   let lastMark = -1;
@@ -60,7 +63,7 @@
   }, 20);
   const calibrate = () => {
     if (!cal || !dc || dc.currentTime - cal.t0 < 3.5) return;
-    const r = lagOf(cal.fr, cal.hits.filter(([t]) => t < cal.fr[cal.fr.length - 1][0] - 0.45));
+    const r = lagOf(cal.fr, cal.hits.filter(([t]) => t < cal.fr[cal.fr.length - 1][0] - 0.45), latency() + hop / 2, stepDur());
     if (!r || r.conf < 25 || r.uniq < 1.8) { if (dc.currentTime - cal.t0 > 9) { cal = null; calTries++; } return; }   // 드럼이 마이크에 잘 안 들리면 그만둔다
     const used = latency(); measured = Math.max(0.003, Math.min(0.45, r.lag)); cal = null;
     try { localStorage.setItem(LATK, measured.toFixed(4)); } catch (e) {}
@@ -72,7 +75,7 @@
 
   // 3)·4) 템포와 박 찾기
   const estimate = () => {
-    const N = nov.length;   // 들은 만큼(최대 약 11초) 다 써서 템포를 더 정확히
+    const N = nov.length;   // 들은 만큼(최대 약 22초) 다 써서 템포를 더 정확히
     if (N < Math.round(3 / hop)) return { why: "듣고 있어요 · 박을 찾는 중" };
     const prep = raw => { const o = new Float32Array(N), R = 8;
       for (let i = 0; i < N; i++) {   // 주변 평균을 빼서 꾸준한 소음은 지우고 튀는 어택만 남긴다
@@ -112,15 +115,34 @@
     if (prefer) { const opts = [Lf / 2, Lf, Lf * 2].filter(x => { const b = 60 / (x * hop); return b >= 58 && b <= 184; });   // 사용자가 ½·×2로 고른 빠르기 쪽으로
       Lf = opts.reduce((a, x) => Math.abs(Math.log(60 / (x * hop) / prefer)) < Math.abs(Math.log(60 / (a * hop) / prefer)) ? x : a, opts[0] || Lf); }
     let bpm = 60 / (Lf * hop);
-    if (Math.abs(bpm - Math.round(bpm)) < 0.25) { bpm = Math.round(bpm); Lf = 60 / bpm / hop; }   // 만든 음악은 대개 정수 BPM: 가까우면 딱 맞춰 오래 틀어도 박이 밀리지 않게
     if (conf < 1.6) return { why: "박을 찾는 중 · 박이 또렷한 부분을 들려주세요", bpm };
     if (N * hop < 7) return { why: "듣고 있어요 · 약 " + Math.round(bpm) + " BPM? 몇 초만 더 들을게요", bpm };   // 7초보다 짧게 들으면 1.5배·2배로 잘못 잡는 일이 잦다
     // 박 위치: 한 박 간격의 빗을 곡선에 대 보며 가장 많이 걸리는 자리
     const K = Math.max(3, Math.floor((N - 2) / Lf)), samp = x => { const i = Math.floor(x), f = x - i; return (sm[i] || 0) * (1 - f) + (sm[i + 1] || 0) * f; };
     let bp = 0, bs = -1;
     for (let ph = 0; ph < Lf; ph += 0.25) { let s = 0; for (let k = 0; k < K; k++) { const x = N - 1 - ph - k * Lf; if (x < 1) break; s += samp(x); } if (s > bs) { bs = s; bp = ph; } }   // 들은 소리 전부에 고르게 대 본다(최근 몇 초만 보면 엇박으로 튀기 쉽다)
-    const tEnd = times[times.length - 1], b0 = tEnd - bp * hop - hop / 2;   // 세기 칸의 가운데쯤에서 소리가 났다
-    return { bpm, period: Lf * hop, b0, conf };
+    const tEnd = times[times.length - 1]; let b0 = tEnd - bp * hop - hop / 2, P = Lf * hop;   // 세기 칸의 가운데쯤에서 소리가 났다
+    // 다듬기: 박마다 실제 어택이 몰린 시각(무게 중심)을 찾아, 그 시각들에 곧은 선(t = 마지막 박 − k × 한 박)을 맞춘다.
+    // 들은 박이 수십 개라 한 박 길이가 아주 정확해진다. 재생 중엔 이 길이로 박을 이어 가므로, 여기서의 작은 오차가 곡 끝까지 쌓이는 진짜 원인이다
+    const fit = pts => { let sw = 0, sk = 0, st2 = 0, skk = 0, skt = 0; for (const [k, t, w] of pts) { sw += w; sk += w * k; st2 += w * t; skk += w * k * k; skt += w * k * t; }
+      const den = sw * skk - sk * sk; if (Math.abs(den) < 1e-9) return null; const slope = (sw * skt - sk * st2) / den; return { c0: (st2 - slope * sk) / sw, P: -slope }; };
+    let pts = [], mean = 0;
+    for (let k = 0; k < K; k++) { const xc = N - 1 - bp - k * Lf, w = Lf / 6; let sw = 0, swt = 0;
+      for (let i = Math.max(1, Math.ceil(xc - w)); i <= Math.min(N - 1, Math.floor(xc + w)); i++) { const v = sm[i] * sm[i]; sw += v; swt += v * times[i]; }
+      if (sw > 0) { pts.push([k, swt / sw - hop / 2, sw]); mean += sw; } }
+    mean /= Math.max(1, pts.length); pts = pts.filter(p => p[2] > mean * 0.2);   // 어택이 거의 없는 박은 빼고
+    let f = pts.length >= 8 ? fit(pts) : null;
+    if (f) { pts = pts.filter(([k, t]) => Math.abs(t - (f.c0 - k * f.P)) < 0.03); const f2 = pts.length >= 8 ? fit(pts) : null;   // 크게 벗어난 박은 빼고 다시
+      if (f2 && Math.abs(f2.P / P - 1) < 0.02) P = f2.P; }   // 무게 중심은 어택보다 조금 늦게 잡히므로 박 '자리'는 빗(봉우리)으로 찾은 값을 그대로 쓰고, 한 박 '길이'만 여기서 가져온다
+    { const offs = [];   // 박 자리도 다듬기: 박마다 가장 센 어택(봉우리)이 예상 자리에서 얼마나 비켜 있는지, 그 가운데값만큼 옮긴다
+      for (let k = 0; k < K; k++) { const xc = N - 1 - bp - k * Lf, w = Lf / 8; let bi = -1, bv = 0;
+        for (let i = Math.max(1, Math.ceil(xc - w)); i <= Math.min(N - 2, Math.floor(xc + w)); i++) if (sm[i] > bv) { bv = sm[i]; bi = i; }
+        if (bi > 0 && bv > 0) { const a = sm[bi - 1], c = sm[bi + 1], den = a - 2 * bv + c, d = den < 0 ? 0.5 * (a - c) / den : 0;
+          offs.push(times[bi] + d * hop - hop / 2 - (b0 - k * P)); } }
+      if (offs.length >= 8) { offs.sort((a, b) => a - b); const m = offs[offs.length >> 1]; if (Math.abs(m) < P / 8) b0 += m; } }
+    bpm = 60 / P;
+    if (!prefer && Math.abs(bpm - Math.round(bpm)) < 0.15) { bpm = Math.round(bpm); P = 60 / bpm; }   // 만든 음악은 대개 정수 BPM: 아주 가까우면 딱 맞춘다
+    return { bpm, period: P, b0, conf };
   };
 
   // 소리가 마이크에 닿기까지, 드럼이 스피커로 나오기까지 걸리는 시간만큼 드럼을 앞당긴다
@@ -164,7 +186,7 @@
       else jump = r.b0;
       lock = { bpm: 60 / P, period: P, b0, conf: r.conf, at: performance.now() };
     } else lock = { bpm: r.bpm, period: r.period, b0: r.b0, conf: r.conf, at: performance.now() };
-    if (!prefer && Math.abs(lock.bpm - Math.round(lock.bpm)) < 0.25) { lock.bpm = Math.round(lock.bpm); lock.period = 60 / lock.bpm; }   // 섞은 뒤에도 정수 BPM 근처면 딱 맞춘다
+    if (!prefer && Math.abs(lock.bpm - Math.round(lock.bpm)) < 0.15) { lock.bpm = Math.round(lock.bpm); lock.period = 60 / lock.bpm; }   // 섞은 뒤에도 정수 BPM 근처면 딱 맞춘다
     const rb = Math.round(Math.min(180, Math.max(60, lock.bpm)));
     if (rb !== st.bpm) applyTempo(rb);
     align(); setBtn();
