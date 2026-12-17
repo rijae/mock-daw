@@ -1,6 +1,6 @@
 const BASS_FALLBACK = (c, t) => ({ set() {}, stop() {} });
 const BASS = {
-  reese: { n: "REESEBS", bass: true, glide: 0.03, make(c, f, t, reg) {   // 살짝 어긋난 톱니파 셋이 맥놀이하는 두꺼운 베이스
+  reese: { n: "REESEBS", bass: true, hardSC: true, glide: 0.03, make(c, f, t, reg) {   // 살짝 어긋난 톱니파 셋이 맥놀이하는 두꺼운 베이스
     const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 180 + bs.tone * 2200; lp.Q.value = 2;
     const oscs = [-16, 0, 16].map(d => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; reg(o, d); o.connect(lp); o.start(t); return o; });
     const sub = c.createOscillator(), sg = c.createGain(); sub.type = "sine"; sub.frequency.value = f / 2; reg(sub, 0); sg.gain.value = 0.7; sub.connect(sg).connect(out); sub.start(t);
