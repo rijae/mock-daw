@@ -26,7 +26,7 @@ const voices = (c, out) => {
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
     h: t => { if (DBUF.h) smp("h", t, 0.6); else hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
     // 오픈 하이햇: 808처럼 금속 사각파 여섯이 맞부딪히는 쇳소리 + 쉬익 하는 잡음이 길게(약 0.6초) 이어진다
-    o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.6); openHat = { g, t, srcs: [src] }; return; }
+    o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.45); openHat = { g, t, srcs: [src] }; return; }
       const g = c.createGain(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ng = c.createGain(), nf = c.createBiquadFilter();
       bp.type = "bandpass"; bp.frequency.value = 10000; bp.Q.value = 0.9; hp.type = "highpass"; hp.frequency.value = 7000;
       const oscs = [205.3, 304.4, 369.6, 522.7, 540, 800].map(fr => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = fr * 1.7; o.connect(bp); o.start(t); o.stop(t + 0.7); return o; });
