@@ -4,10 +4,10 @@
 .clouds{position:fixed;left:50%;bottom:calc(min(40vh,400px) - 10px);width:max(230vw,1100px);aspect-ratio:1600/451;transform:translateX(-42%);z-index:-1;pointer-events:none;
   background:url("../assets/clouds.webp") center/100% 100% no-repeat;opacity:.96}
 :root[data-mode=dark] .clouds{opacity:.42;filter:brightness(.55) saturate(.5) hue-rotate(10deg)}
-.hills{height:min(40vh,400px)!important;bottom:min(6vh,60px)!important;background-position:8% bottom!important;background-size:auto 100%!important;background-repeat:repeat-x!important;filter:saturate(1.45) brightness(1.14) contrast(1.04) hue-rotate(8deg)}
+.hills{height:min(40vh,400px)!important;bottom:min(6vh,60px)!important;background-position:45% bottom!important;background-size:cover!important;background-repeat:no-repeat!important;filter:saturate(1.18) brightness(1.08) contrast(1.05) hue-rotate(6deg)}
 :root[data-mode=dark] .hills{filter:brightness(.36) saturate(.7) hue-rotate(18deg)}
 .grass{height:calc(min(15vh,150px) + 24px)!important;background-size:cover!important}
-html:not([data-mode=dark]) .grass{filter:saturate(1.45) brightness(1.1) hue-rotate(14deg) drop-shadow(0 -6px 10px color(display-p3 0.100 0.350 0.150 / 0.18))}
+html:not([data-mode=dark]) .grass{filter:saturate(1.22) brightness(1.02) hue-rotate(6deg) drop-shadow(0 -4px 8px color(display-p3 0.100 0.350 0.150 / 0.14))}
 
 /* 앞뒤 겹: 먼 언덕 → 물보라 → 가까운 풀밭(물보라 밑동을 가려 풀밭에서 솟는 것처럼) → 과일 → 카메라 바로 앞 물방울(초점이 나가 흐리고 크다).
    스크롤하면 가까운 겹일수록 조금 더 움직여 깊이가 느껴진다 */
