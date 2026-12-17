@@ -8,13 +8,13 @@
 
 ## 파일 구성
 - `index.html`: 화면의 뼈대. 아래 파일들을 차례대로 불러온다(순서가 곧 실행 순서).
-- `css/`: 모양. 번호 순서대로 겹친다. `01-base`~`05-keys` 기본, `06-aero` 프루티거 에어로 옷, `07-dark-keys` 밤 테마 건반, `08-refine` 유리 다듬기, `09-flow` 하늘·언덕·풀밭과 떠 있는 재생 막대, `10-graded` 색 보정, `11-legible` 글자 가독성, `12-tide` 물 차오르기, `13-mic` 마이크 싱크 단추, `14-sidechain` 킥 사이드체인 때 베이스 칸에 번지는 플라즈마.
+- `css/`: 모양. 번호 순서대로 겹친다. `01-base`~`05-keys` 기본, `06-aero` 프루티거 에어로 옷, `07-dark-keys` 밤 테마 건반, `08-refine` 유리 다듬기, `09-flow` 하늘·언덕·풀밭과 떠 있는 재생 막대, `10-graded` 색 보정, `11-legible` 글자 가독성, `12-tide` 물 차오르기, `13-mic` 마이크 싱크 단추, `14-sidechain` 킥 사이드체인 때 베이스 칸에 번지는 플라즈마, `15-desktop` 노트북·데스크톱(두 기둥 배치, 넓은 배경, 마우스 호버, 단축키 안내, MIDI 줄).
 - `js/`: 동작. 일반 `<script>`들이라 맨 바깥의 `const`/`let`은 서로 함께 쓴다.
   - `gfilter` 전역 로우패스, `theme` 낮·밤
   - `core` 드럼 패턴 상태·저장·그리기(킥·스네어·하이햇·오픈 하이햇·카우벨·캐스터네츠, 오픈 하이햇은 웹페이지에만 있고 위젯과 주고받지 않는다), `drums` 드럼 소리와 재생 시계, 탭 템포
   - `keys-synth` 건반 오디오와 녹음 샘플, 베이스 버스와 킥 사이드체인(어택 10ms), `keys-voices` 음색들(FELT 펠트 피아노, EP 일렉 피아노 등), `keys-play` 건반 누르기, `keys-dial` 음색 다이얼, `keys-fx` 효과 띠와 피치 휠, `keys-tempo` 박자 맞추기, `mic-sync` 마이크로 템포·박 찾아 드럼 맞추기(`mic-worklet`은 그 오디오 처리기)
   - `fold` 접기, `keyboard-shortcuts`, `oneshot` 원샷 LP, `boot` 시작
-  - `moon` 달 사진 위치, `fruits` 복셀 과일, `sky-hdr` 하늘, `flow` 재생 막대·되돌리기, `parallax`, `grade` 색 보정, `plasma-hdr` 사이드체인 때 베이스 칸의 HDR 플라즈마(WebGPU), `tide` 물 차오르기, `sw-register` 오프라인 설치
+  - `moon` 달 사진 위치, `fruits` 복셀 과일, `sky-hdr` 하늘, `flow` 재생 막대·되돌리기, `parallax`, `grade` 색 보정, `plasma-hdr` 사이드체인 때 베이스 칸의 HDR 플라즈마(WebGPU), `tide` 물 차오르기, `midi` MIDI 건반·노브(학습)·클럭 따라가기, `desktop` 넓은 화면 두 기둥과 단축키 안내, `sw-register` 오프라인 설치
 - `assets/`: 글꼴, 사진, 건반 샘플(`felt-*.m4a`, `brss-*.m4a`), 드럼 샘플(`snare.wav`, `hat-closed.wav`, `hat-open.wav`), 원샷 녹음(`gunload.wav`, `soda.wav`).
 - `sw.js`: 오프라인 캐시. 코드는 늘 새로 받고, `assets/`를 바꿀 때만 `VERSION`을 올린다.
 

@@ -41,6 +41,18 @@
   <div class="rnd" id="rnd" role="slider" tabindex="0" aria-label="모서리 둥글기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="67" aria-valuetext="둥글게" title="모서리를 잡아당겨 둥글기 조절">
     <span class="rbox"></span><span class="rgrip"></span>
   </div>
+  <button class="kbd-help" id="kbdHelp" type="button" aria-expanded="false" aria-controls="kbdCard" title="키보드 단축키 (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M7 14h10"/></svg><span class="tx">단축키</span></button>
+  <div class="kbd-card" id="kbdCard" role="dialog" aria-label="키보드 단축키" hidden>
+    <h3>키보드 단축키</h3>
+    <dl>
+      <dt><kbd>Space</kbd></dt><dd>드럼 재생 / 멈춤</dd>
+      <dt><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd></dt><dd>흰 건반 (도 레 미 파 솔 라 시)</dd>
+      <dt><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd></dt><dd>검은 건반</dd>
+      <dt><kbd>Z</kbd> <kbd>X</kbd></dt><dd>옥타브 내리기 / 올리기</dd>
+      <dt><kbd>?</kbd></dt><dd>이 안내 열고 닫기</dd>
+      <dt><kbd>Esc</kbd></dt><dd>닫기</dd>
+    </dl>
+  </div>
 </header>
 
 <link rel="stylesheet" href="css/03-seq.css">
@@ -82,6 +94,12 @@
   </div>
   <div class="crow"><div class="cstrip" id="rstrip" role="slider" tabindex="0" aria-label="리버브" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="cfill"></span><span class="cn" aria-hidden="true">REVERB</span><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M8 12a4 4 0 0 1 8 0"/><path d="M12 12h0"/></svg><span class="cth"></span></div><div class="cstrip hard" id="lstrip" role="slider" tabindex="0" aria-label="로우패스 필터" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="cfill"></span><span class="cn" aria-hidden="true">FILTER</span><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h9c3 0 4 3 5 6l2 5"/></svg><span class="cth"></span></div><div class="cstrip" id="cstrip" role="slider" tabindex="0" aria-label="비트크러시" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="cfill"></span><span class="cn" aria-hidden="true">BITCRUSH</span><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h4v-4h4v-4h4V6h6"/></svg><span class="cth"></span></div></div>
   <div class="tsync"><label class="sw" for="autoT"><input type="checkbox" id="autoT" role="switch"><span class="tx">자동 템포</span></label><output class="tstat" id="tstat" aria-live="polite">건반을 일정하게 6번 이상 치면 드럼 템포를 추정해요</output></div>
+  <div class="midi" id="midi" hidden>
+    <button type="button" class="mbtn" id="midiOn" aria-pressed="false">MIDI 켜기</button>
+    <output class="mstatx" id="midiStat" aria-live="polite"></output>
+    <label class="sw" for="midiClock"><input type="checkbox" id="midiClock" role="switch"><span class="tx">MIDI 클럭 따라가기</span></label>
+    <details class="mmap"><summary>노브 연결</summary><div id="midiMap"></div></details>
+  </div>
   <p class="bnote">누르는 즉시 이 페이지가 실시간으로 합성해요. 건반을 누른 채 옆 건반으로 밀면 음이 미끄러져요. 키보드에서는 A W S E D F T G Y H U J로 치고, Z와 X로 옥타브를 바꿔요. 왼쪽 피치 휠은 음높이를 부드럽게 최대 2반음 위아래로 밀고, 건반 아래 세 띠는 위에서부터 리버브, 로우패스 필터, 비트크러시예요. 오른쪽으로 밀수록 세게 걸려요. 피치 휠과 리버브·비트크러시는 손을 떼면 천천히 제자리로 돌아오고, 로우패스는 놓은 자리에 남아요.</p>
   </div></div>
 </section>
@@ -130,6 +148,8 @@
 <script src="js/keys-fx.js"></script>
 <script src="js/keys-tempo.js"></script>
 <script src="js/mic-sync.js"></script>
+<script src="js/midi.js"></script>
+<script src="js/desktop.js"></script>
 <script src="js/fold.js"></script>
 <script src="js/keyboard-shortcuts.js"></script>
 <script src="js/oneshot.js"></script>
@@ -160,6 +180,7 @@
 <link rel="stylesheet" href="css/12-tide.css">
 <link rel="stylesheet" href="css/13-mic.css">
 <link rel="stylesheet" href="css/14-sidechain.css">
+<link rel="stylesheet" href="css/15-desktop.css">
 <script src="js/tide.js"></script>
 <script src="js/sw-register.js"></script>
 </body>

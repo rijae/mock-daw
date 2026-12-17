@@ -12,10 +12,10 @@ const spawn = (P, c, f, t) => { const list = [], reg = (o, b) => { o.detune.valu
   let v; try { v = P.make(c, f, t, reg); } finally { master = m; }
   v.bend = (cents, at) => list.forEach(([o, b]) => o.detune.setTargetAtTime(b + cents, at, 0.008)); return v; };
 const noteOn = n => { const c = actx(), t = c.currentTime, P = BASS[bs.p];
-  if (P.poly) { if (poly.has(n)) poly.get(n).stop(t); poly.set(n, spawn(P, c, hz(n), t)); held.push(n); keyEl(n).classList.add("down"); return; }   // 플럭은 여러 음이 겹쳐 울린다
+  if (P.poly) { if (poly.has(n)) poly.get(n).stop(t); poly.set(n, spawn(P, c, hz(n), t)); held.push(n); keyEl(n)?.classList.add("down"); return; }   // 플럭은 여러 음이 겹쳐 울린다
   if (voice && held.length) voice.set(hz(n), t, P.glide); else { if (voice) voice.stop(t); voice = spawn(P, c, hz(n), t); }
-  held.push(n); keyEl(n).classList.add("down"); };
-const noteOff = n => { const k = held.lastIndexOf(n); if (k < 0) return; held.splice(k, 1); if (!held.includes(n)) keyEl(n).classList.remove("down");
+  held.push(n); keyEl(n)?.classList.add("down"); };
+const noteOff = n => { const k = held.lastIndexOf(n); if (k < 0) return; held.splice(k, 1); if (!held.includes(n)) keyEl(n)?.classList.remove("down");
   if (!bc) return; const t = bc.currentTime;
   if (!held.includes(n) && poly.has(n)) { poly.get(n).stop(t); poly.delete(n); }
   if (!voice) return;
