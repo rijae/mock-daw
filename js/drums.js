@@ -6,7 +6,7 @@ const stepDur = () => 60 / st.bpm / 4;
 const env = (g, t, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
 let openHat = null;   // 지금 열려 울리고 있는 하이햇(닫힌 하이햇이 오면 멈춘다)
 // 스네어·하이햇은 Roland TR-808 실기에서 녹음한 일렉트로닉 샘플(Michael Fischer의 무료 808 샘플 세트)을 쓴다. 받기 전이거나 받지 못하면 예전 합성 소리로 친다
-const DSMP = { s: "assets/snare.wav", h: "assets/hat-closed.wav", o: "assets/hat-open.wav" }, DBUF = {};
+const DSMP = { s: "assets/snare.wav", p: "assets/clap.wav", h: "assets/hat-closed.wav", o: "assets/hat-open.wav" }, DBUF = {};
 setTimeout(() => { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 44100);
   for (const k in DSMP) fetch(DSMP[k]).then(r => r.arrayBuffer()).then(ab => new Promise((ok, no) => {
     try { const pr = oc.decodeAudioData(ab, ok, no); if (pr && pr.then) pr.then(ok, no); } catch (e) { no(e); } })).then(b => { DBUF[k] = b; }).catch(() => {}); }, 100);
@@ -25,6 +25,9 @@ const voices = (c, out) => {
       env(g, t, 1, 0.45); o.connect(g).connect(out); o.start(t); o.stop(t + 0.5); },
     s: t => { if (DBUF.s) { smp("s", t, 1.1); return; } hit(t, "highpass", 1200, 0.7, 0.18); const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(190, t);
       env(g, t, 0.45, 0.1); o.connect(g).connect(out); o.start(t); o.stop(t + 0.12); },
+    // 클랩: 808 클랩 샘플(짝짝짝 네 번 겹친 손뼉 + 작은 방 울림). 샘플이 아직 없으면 잡음 세 번 + 꼬리로 흉내
+    p: t => { if (DBUF.p) { smp("p", t, 0.85); return; }
+      [0, 0.011, 0.023].forEach(d => hit(t + d, "bandpass", 1300, 0.5, 0.012)); hit(t + 0.031, "bandpass", 1150, 0.42, 0.16); },
     h: t => { if (DBUF.h) smp("h", t, 0.6); else hit(t, "highpass", 7500, 0.35, 0.05); choke(t); },   // 닫힌 하이햇이 울리면 열려 울리던 하이햇이 뚝 멎는다(같은 심벌이니까)
     // 오픈 하이햇: 808처럼 금속 사각파 여섯이 맞부딪히는 쇳소리 + 쉬익 하는 잡음이 길게(약 0.6초) 이어진다
     o: t => { choke(t); if (DBUF.o) { const { src, g } = smp("o", t, 0.45); openHat = { g, t, srcs: [src] }; return; }
